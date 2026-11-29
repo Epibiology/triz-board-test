@@ -163,7 +163,7 @@
 .triz-gallery-card-title{font-weight:700;font-size:15px}
 .triz-gallery-card-desc{font-size:12px;color:#c2cfdf;line-height:1.35}
 #trizGalleryDialog footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
-</style><header><b>◈ TRIZ BCI Board · v1.2.4</b><select id="projects" title="Проект"></select><button id="extraOpen">☰ Органайзер</button><button id="folderToggle">📁 Папки</button><button id="notificationToggle" type="button">🔔 Уведомления <span id="notificationCount" style="display:none;background:#d9485f;border-radius:10px;padding:1px 6px;font-size:11px">0</span></button><button id="newProject">＋ Доска</button><button id="renameProject">Переименовать</button><button id="deleteProject">Удалить доску</button><span id="status">Локальный режим</span><button id="chatToggle">Чат</button><button id="soundToggle" type="button" title="Звуковые сигналы на этом устройстве">🔕 Звук выключен</button><button id="logout">Выход</button></header><nav id="tools" aria-label="Панель инструментов" title="На телефоне прокручивайте панель инструментов влево и вправо"><button data-tool="select">↖ Выбор</button><button data-tool="pan">✋ Полотно</button><button data-tool="pen">✎ Перо</button><button data-tool="text">Текст</button><button data-tool="node">Блок карты</button><button id="createTable" type="button">▦ Таблица</button><button id="trizGalleryOpen" type="button">▦ Шаблоны ТРИЗ</button><button id="treeRoot">＋ Дерево</button><button id="treeChild">＋ Ветвь</button><button id="treeLayout">Разложить дерево</button><button id="treeExample">Пример ЭЭГ</button><button data-tool="link">Связь</button><button data-tool="rect">□</button><button data-tool="ellipse">○</button><button data-tool="line">╱ Прямая</button><button data-tool="arrow">↗ Стрелка</button><button data-tool="doublearrow">↔ Двойная</button><button data-tool="curve">∿ Кривая</button><button data-tool="elbow">┐ Угловая</button><button data-tool="triangle">△</button><button data-tool="diamond">◇</button><button data-tool="hexagon">⬡</button><button data-tool="star">☆</button><select id="lineStyle" title="Тип линии"><option value="solid">Сплошная</option><option value="dash">Штриховая</option><option value="dot">Пунктирная</option><option value="dashdot">Штрихпунктирная</option></select><button data-tool="erase">Ластик</button><input id="color" type="color" value="#2563eb" title="Цвет"><input id="width" type="number" min="1" max="40" value="3" style="width:60px" title="Толщина"><label title="Размер шрифта">Шрифт <input id="fontSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="image">Фото</button><input id="file" type="file" accept="image/*" hidden><button id="undo">↶</button><button id="redo">↷</button><button id="minus">−</button><button id="plus">+</button><button id="home">100%</button><select id="pattern"><option value="dots">Точки</option><option value="grid">Клетка</option><option value="cube">Кубы</option><option value="hex">Соты</option><option value="tri">Треугольники</option><option value="none">Чистая</option></select><select id="material"><option value="#4c98a8">Бирюзовая</option><option value="#fafafa">Белая доска</option><option value="#292d35">Графит</option><option value="#fff2d5">Бумага</option><option value="#174b80">Чертёж</option><option value="#c7a47b">Крафт</option><option value="#23483c">Меловая</option></select><button id="export">SVG</button><button id="backup">JSON</button><button id="restore">Импорт</button><input id="importFile" type="file" accept=".json" hidden></nav><button id="mobileToolsToggle" type="button" aria-controls="tools" aria-expanded="true">☰ Инструменты</button><main><div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="pat" patternUnits="userSpaceOnUse" width="24" height="24"></pattern></defs><rect id="bg" width="100%" height="100%"/><rect id="grid" width="100%" height="100%" fill="url(#pat)"/><g id="world"></g></svg><div id="inlineEditor"><textarea id="inlineText" placeholder="Введите текст…"></textarea><footer><label>Размер <input id="editorSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="inlineCancel">Отмена</button><button id="inlineOK">Готово</button></footer></div></div><aside id="chat" hidden style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0"><b>Общий чат участников</b><button id="chatClose" type="button" aria-label="Закрыть чат" title="Закрыть чат" style="font-size:24px;line-height:1;min-width:44px;min-height:44px">×</button></div><input id="name" placeholder="Ваше имя"><div style="display:flex;gap:6px;align-items:center;flex-shrink:0"><button id="clearChat" type="button" title="Очистить переписку только на этом устройстве">Очистить у меня</button><label for="chatFile" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid #6682a6;border-radius:9px;cursor:pointer">📎 Файл</label><input id="chatFile" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none"></div><div id="messages"></div><form id="send"><input id="msg" placeholder="Сообщение" style="width:100%"><button>Отправить</button></form><button id="notify">Разрешить уведомления</button></aside></main><div id="gate"><form id="login"><h2>TRIZ BCI Board</h2><p>Вход участника</p><input id="email" type="email" autocomplete="username" placeholder="Электронная почта" required><input id="password" type="password" autocomplete="current-password" placeholder="Пароль Firebase" required><button>Войти</button><p id="error"></p></form></div><dialog id="boardDialog"><form id="dialogForm"><b id="dialogTitle"></b><input id="dialogInput" autocomplete="off"><footer><button type="button" id="dialogCancel">Отмена</button><button type="submit">Готово</button></footer></form></dialog><dialog id="folderDialog" style="max-width:520px;width:calc(100% - 24px);background:#1e2d40;color:#e9eff8;border:1px solid #526174;border-radius:14px;padding:18px">
+</style><header><b>◈ TRIZ BCI Board · v1.2.5</b><select id="projects" title="Проект"></select><button id="extraOpen">☰ Органайзер</button><button id="folderToggle">📁 Папки</button><button id="notificationToggle" type="button">🔔 Уведомления <span id="notificationCount" style="display:none;background:#d9485f;border-radius:10px;padding:1px 6px;font-size:11px">0</span></button><button id="newProject">＋ Доска</button><button id="renameProject">Переименовать</button><button id="deleteProject">Удалить доску</button><span id="status">Локальный режим</span><button id="chatToggle">Чат</button><button id="soundToggle" type="button" title="Звуковые сигналы на этом устройстве">🔕 Звук выключен</button><button id="logout">Выход</button></header><nav id="tools" aria-label="Панель инструментов" title="На телефоне прокручивайте панель инструментов влево и вправо"><button data-tool="select">↖ Выбор</button><button data-tool="pan">✋ Полотно</button><button data-tool="pen">✎ Перо</button><button data-tool="text">Текст</button><button data-tool="node">Блок карты</button><button id="createTable" type="button">▦ Таблица</button><button id="trizGalleryOpen" type="button">▦ Шаблоны ТРИЗ</button><button id="treeRoot">＋ Дерево</button><button id="treeChild">＋ Ветвь</button><button id="treeLayout">Разложить дерево</button><button id="treeExample">Пример ЭЭГ</button><button data-tool="link">Связь</button><button data-tool="rect">□</button><button data-tool="ellipse">○</button><button data-tool="line">╱ Прямая</button><button data-tool="arrow">↗ Стрелка</button><button data-tool="doublearrow">↔ Двойная</button><button data-tool="curve">∿ Кривая</button><button data-tool="elbow">┐ Угловая</button><button data-tool="triangle">△</button><button data-tool="diamond">◇</button><button data-tool="hexagon">⬡</button><button data-tool="star">☆</button><select id="lineStyle" title="Тип линии"><option value="solid">Сплошная</option><option value="dash">Штриховая</option><option value="dot">Пунктирная</option><option value="dashdot">Штрихпунктирная</option></select><button data-tool="erase">Ластик</button><input id="color" type="color" value="#2563eb" title="Цвет"><input id="width" type="number" min="1" max="40" value="3" style="width:60px" title="Толщина"><label title="Размер шрифта">Шрифт <input id="fontSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="image">Фото</button><input id="file" type="file" accept="image/*" hidden><button id="undo">↶</button><button id="redo">↷</button><button id="minus">−</button><button id="plus">+</button><button id="home">100%</button><select id="pattern"><option value="dots">Точки</option><option value="grid">Клетка</option><option value="cube">Кубы</option><option value="hex">Соты</option><option value="tri">Треугольники</option><option value="none">Чистая</option></select><select id="material"><option value="#4c98a8">Бирюзовая</option><option value="#fafafa">Белая доска</option><option value="#292d35">Графит</option><option value="#fff2d5">Бумага</option><option value="#174b80">Чертёж</option><option value="#c7a47b">Крафт</option><option value="#23483c">Меловая</option></select><button id="export">SVG</button><button id="backup">JSON</button><button id="restore">Импорт</button><input id="importFile" type="file" accept=".json" hidden></nav><button id="mobileToolsToggle" type="button" aria-controls="tools" aria-expanded="true">☰ Инструменты</button><main><div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="pat" patternUnits="userSpaceOnUse" width="24" height="24"></pattern></defs><rect id="bg" width="100%" height="100%"/><rect id="grid" width="100%" height="100%" fill="url(#pat)"/><g id="world"></g></svg><div id="inlineEditor"><textarea id="inlineText" placeholder="Введите текст…"></textarea><footer><label>Размер <input id="editorSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="inlineCancel">Отмена</button><button id="inlineOK">Готово</button></footer></div></div><aside id="chat" hidden style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0"><b>Общий чат участников</b><button id="chatClose" type="button" aria-label="Закрыть чат" title="Закрыть чат" style="font-size:24px;line-height:1;min-width:44px;min-height:44px">×</button></div><input id="name" placeholder="Ваше имя"><div style="display:flex;gap:6px;align-items:center;flex-shrink:0"><button id="clearChat" type="button" title="Очистить переписку только на этом устройстве">Очистить у меня</button><label for="chatFile" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid #6682a6;border-radius:9px;cursor:pointer">📎 Файл</label><input id="chatFile" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none"></div><div id="messages"></div><form id="send"><input id="msg" placeholder="Сообщение" style="width:100%"><button>Отправить</button></form><button id="notify">Разрешить уведомления</button></aside></main><div id="gate"><form id="login"><h2>TRIZ BCI Board</h2><p>Вход участника</p><input id="email" type="email" autocomplete="username" placeholder="Электронная почта" required><input id="password" type="password" autocomplete="current-password" placeholder="Пароль Firebase" required><button>Войти</button><p id="error"></p></form></div><dialog id="boardDialog"><form id="dialogForm"><b id="dialogTitle"></b><input id="dialogInput" autocomplete="off"><footer><button type="button" id="dialogCancel">Отмена</button><button type="submit">Готово</button></footer></form></dialog><dialog id="folderDialog" style="max-width:520px;width:calc(100% - 24px);background:#1e2d40;color:#e9eff8;border:1px solid #526174;border-radius:14px;padding:18px">
 <form id="folderForm">
 <h3 style="margin-top:0">Папки TRIZ BCI</h3>
 <p style="font-size:13px;color:#b9c8da">Создание личных и общих папок. Для общей папки укажи UID выбранных участников через запятую.</p>
@@ -191,7 +191,6 @@ import {
   getFirestore, doc, getDoc, getDocFromServer, runTransaction, setDoc, updateDoc, deleteDoc, writeBatch,
   collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCdUN8ZYTgBy7T4VZMeItRhaV-Ql64euL8",
@@ -222,7 +221,7 @@ window.addEventListener('unhandledrejection',event=>{
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-const storage = getStorage(firebaseApp);
+
 
   
 async function notifyWorker(type, payload = {}) {
@@ -723,7 +722,9 @@ function showChat(){
     body.className='msg-body';
     body.textContent=m.text||'';
     p.append(meta,body);
-    if(m.attachment?.url){
+    if(m.attachment?.id){
+      const btn=document.createElement("button");btn.type="button";btn.textContent="📎 Скачать "+m.attachment.name;btn.onclick=async()=>{try{await downloadChatAttachment(m.attachment);}catch(e){alert(e.code||e.message);}};p.append(btn);
+    } else if(m.attachment?.url){
       const a=document.createElement('a');a.href=m.attachment.url;a.target='_blank';a.rel='noopener noreferrer';
       a.textContent='📎 '+(m.attachment.name||'Вложение')+' ('+Math.max(1,Math.round((m.attachment.size||0)/1024))+' КБ)';
       a.style.cssText='display:block;margin-top:7px;color:#9fd2ff;overflow-wrap:anywhere';
@@ -760,16 +761,20 @@ async function repairMissingFolder(boardId){
 }
 $('name').value=store.getItem('triz-name')||'';
 async function uploadChatAttachment(file, boardId){
-  const allowed=/\.(png|jpe?g|gif|webp|pdf|docx?|xlsx?|pptx?|txt|zip)$/i.test(file.name);
-  if(!allowed)throw new Error('Этот тип файла не поддерживается');
-  if(file.size>10*1024*1024)throw new Error('Максимальный размер файла — 10 МБ');
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'file';
-  const path='chatAttachments/'+boardId+'/'+cloudUser.uid+'/'+crypto.randomUUID()+'_'+safeName;
   if(!cloudUser||!boardId)throw new Error('Войдите и выберите доску');
-  const target=storageRef(storage,path);
-  await uploadBytes(target,file,{contentType:file.type||'application/octet-stream',customMetadata:{boardId,ownerUid:cloudUser.uid}});
-  const url=await getDownloadURL(target);
-  return {name:file.name,size:file.size,contentType:file.type||'application/octet-stream',path,url};
+  if(!/\.(png|jpe?g|gif|webp|pdf|docx?|xlsx?|pptx?|txt|zip)$/i.test(file.name))throw new Error('Этот тип файла не поддерживается');
+  if(file.size>700*1024||!file.size)throw new Error('Размер файла должен быть от 1 байта до 700 КБ');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return {id:crypto.randomUUID(),name:file.name.slice(0,180),size:file.size,encoded:btoa(raw)};
+}
+async function downloadChatAttachment(meta){
+  const snap=await getDocFromServer(doc(db,'chatFiles',meta.id));
+  if(!snap.exists())throw new Error('Файл не найден');
+  const f=snap.data();
+  const bytes=Uint8Array.from(atob(f.encoded),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+  const a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function sendChatMessage(text, attachment=null){
   if(!cloudEnabled||!cloudUser)throw new Error('Сначала войдите в Firebase');
@@ -778,10 +783,13 @@ async function sendChatMessage(text, attachment=null){
   const sendingBoard=active;
   const name=$('name').value.trim()||$('email')?.value?.split('@')[0]||'Участник';
   store.setItem('triz-name',name);
-  const payload={boardId:sendingBoard,text:text.trim(),attachment};
-  const sentMessage=await addDoc(collection(db,'messages'),{
-    uid:cloudUser.uid,name,text:JSON.stringify(payload),created:serverTimestamp()
-  });
+  const meta=attachment?{id:attachment.id,name:attachment.name,size:attachment.size}:null;
+  const payload={boardId:sendingBoard,text:text.trim(),attachment:meta};
+  const sentMessage=doc(collection(db,'messages'));
+  const batch=writeBatch(db);
+  if(attachment)batch.set(doc(db,'chatFiles',attachment.id),{...attachment,uid:cloudUser.uid,boardId:sendingBoard,created:serverTimestamp()});
+  batch.set(sentMessage,{uid:cloudUser.uid,name,text:JSON.stringify(payload),created:serverTimestamp()});
+  await batch.commit();
   const pushPayload={boardId:sendingBoard,messageId:sentMessage.id,projectName:(projects.find(p=>p.id===sendingBoard)||{}).name||'Проект',senderName:name,message:text.trim()||('Файл: '+attachment?.name)};
   const pushResult=await notifyWorker('chat',pushPayload);
   if(!pushResult?.httpOk)toast('Сообщение сохранено, но Push не отправлен: '+(pushResult?.error||pushResult?.httpStatus||'ошибка'));
@@ -804,7 +812,7 @@ $('chatFile').onchange=async e=>{
     if(active!==board||cloudUser?.uid!==uid)throw new Error('Доска или участник изменились; файл не отправлен в чат');
     await sendChatMessage('',meta);
     toast('Файл отправлен в чат');
-  }catch(err){console.error('TRIZ chat attachment upload failed',err);alert('Ошибка вложения: '+(err.code||'')+' '+(err.message||'')+'\nПроверьте Firebase Storage и тариф проекта.');}
+  }catch(err){console.error('TRIZ chat attachment upload failed',err);alert('Ошибка вложения: '+(err.code||'')+' '+(err.message||'')+'\nПроверьте правила Firestore для chatFiles. Максимум 700 КБ.');}
   finally{input.value='';input.disabled=false;}
 };
 $('clearChat').onclick=()=>{
