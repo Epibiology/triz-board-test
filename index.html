@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#152131"><title>TRIZ BCI Board</title><style>*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#152131;color:#e9eff8}header,nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px}button,select,input{font:inherit;border:1px solid #526174;border-radius:7px;padding:8px;background:#26364b;color:white}button{cursor:pointer}button.active{background:#3974db}#stage{position:relative;flex:1;overflow:hidden}svg{width:100%;height:100%;touch-action:none;display:block}main{display:flex;flex:1;min-height:0}body{height:100dvh;display:flex;flex-direction:column}aside{width:280px;background:#1e2c40;padding:12px;display:flex;flex-direction:column;gap:8px}#messages{flex:1;overflow:auto;overflow-wrap:anywhere}#messages p{padding:9px 10px;border-radius:9px;margin:0 0 9px 0;white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid var(--msg-accent,#8294aa);background:var(--msg-bg,#34465d);color:#f4f7fb}
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#152131"><title>TRIZ BCI Board v0.8</title><style>*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#152131;color:#e9eff8}header,nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px}button,select,input{font:inherit;border:1px solid #526174;border-radius:7px;padding:8px;background:#26364b;color:white}button{cursor:pointer}button.active{background:#3974db}#stage{position:relative;flex:1;overflow:hidden}svg{width:100%;height:100%;touch-action:none;display:block}main{display:flex;flex:1;min-height:0}body{height:100dvh;display:flex;flex-direction:column}aside{width:280px;background:#1e2c40;padding:12px;display:flex;flex-direction:column;gap:8px}#messages{flex:1;overflow:auto;overflow-wrap:anywhere}#messages p{padding:9px 10px;border-radius:9px;margin:0 0 9px 0;white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid var(--msg-accent,#8294aa);background:var(--msg-bg,#34465d);color:#f4f7fb}
 #messages p .msg-meta{font-size:12px;opacity:.88;margin-bottom:3px;display:flex;gap:6px;align-items:center}
 #messages p .msg-author{font-weight:700}
 #messages p .msg-body{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -879,13 +879,115 @@ let extraTab='calendar',extraStop=null;
 function extraClose(){if(extraStop){extraStop();extraStop=null;}}
 extra.addEventListener('close',extraClose);
 $('extraOpen').onclick=()=>{if(!cloudEnabled||!cloudUser)return toast('Войдите в аккаунт');extra.showModal();extraRender('calendar');};
-function extraRender(tab){extraClose();extraTab=tab;extra.replaceChildren();const nav=extraRow(extra);for(const [k,t] of [['calendar','Календарь'],['tasks','Задачи'],['polls','Опросы'],['trash','Корзина'],['members','Участники'],['search','Поиск']])nav.append(extraButton(t,()=>extraRender(k)));nav.append(extraButton('Закрыть',()=>extra.close()));const body=document.createElement('section');extra.append(body);
-if(tab==='trash'){extraStop=onSnapshot(collection(db,'organizer'),snap=>{const old=body.querySelector('[data-organizer-trash]');if(old)old.remove();const section=document.createElement('section');section.dataset.organizerTrash='1';body.append(section);for(const d of snap.docs){const x=d.data();if(!x.archived)continue;const r=extraRow(section);extraText(r,x.title);r.append(extraButton('Восстановить',()=>updateDoc(d.ref,{archived:false})));}},e=>toast(e.message));for(const b of allBoards.filter(x=>x.archived)){const r=extraRow(body);extraText(r,'Доска: '+b.name);r.append(extraButton('Восстановить',async()=>{await updateDoc(doc(db,'boards',b.id),{archived:false});extra.close();}));}for(const f of folderDocs.filter(x=>x.archived&&x.ownerUid===cloudUser.uid)){const r=extraRow(body);extraText(r,'Папка: '+f.name);r.append(extraButton('Восстановить',async()=>{await updateDoc(doc(db,'folders',f.id),{archived:false});extra.close();}));}return;}
-if(tab==='members'){extraText(body,'Добавление действующего участника в общую папку. Новый аккаунт пока активирует администратор.');const f=extraSelect(body,'Папка',folderDocs.filter(x=>x.ownerUid===cloudUser.uid&&!x.archived&&x.type==='shared').map(x=>[x.id,x.name]));const u=extraField(body,'UID участника');body.append(extraButton('Добавить',async()=>{if(!f.value||!u.value.trim())return;await updateDoc(doc(db,'folders',f.value),{memberUids:arrayUnion(u.value.trim())});toast('Участник добавлен');}),extraButton('Убрать',async()=>{if(!f.value||!u.value.trim()||u.value.trim()===cloudUser.uid)return;await updateDoc(doc(db,'folders',f.value),{memberUids:arrayRemove(u.value.trim())});toast('Доступ к папке отозван');}),extraButton('Копировать ссылку приложения',()=>navigator.clipboard.writeText(location.origin+location.pathname)));return;}
-if(tab==='search'){const q=extraField(body,'Поиск по названиям и сообщениям');const results=extraRow(body);q.oninput=()=>{results.replaceChildren();const v=q.value.trim().toLowerCase();if(!v)return;for(const b of projects.filter(x=>x.name.toLowerCase().includes(v)))results.append(extraButton(b.name,()=>{extra.close();switchProject(b.id)}));for(const m of cloudMessages.filter(x=>String(x.text||'').toLowerCase().includes(v)&&projects.some(b=>b.id===x.boardId)))results.append(extraButton((m.name||'')+': '+m.text,()=>{extra.close();switchProject(m.boardId);$('chat').style.display='flex'}));};return;}
-const title=extraField(body,tab==='polls'?'Вопрос':'Название');const notes=extraField(body,tab==='polls'?'Варианты (каждый с новой строки; пусто — свободный ответ)':'Заметки','textarea');const board=extraSelect(body,'Доска',[['','Без доски'],...projects.map(x=>[x.id,x.name])]);const date=tab==='polls'?null:extraField(body,'Дата и время','datetime-local');const link=tab==='calendar'?extraField(body,'Ссылка Zoom / Meet','url'):null;const folder=tab==='calendar'?extraSelect(body,'Папка',[['','Без папки'],...folderDocs.filter(x=>!x.archived).map(x=>[x.id,x.name])]):null;const assignee=tab==='tasks'?extraField(body,'Исполнитель (имя)'):null;
-body.append(extraButton('Создать',async()=>{if(!title.value.trim())return;let url=link?.value.trim()||'';if(url&&!/^https?:\/\//i.test(url))return toast('Введите ссылку https://');await addDoc(collection(db,'organizer'),{kind:tab,title:title.value.trim(),notes:notes.value,boardId:board.value,folderId:folder?.value||'',date:date?.value||'',url,assignee:assignee?.value||'',status:'new',ownerUid:cloudUser.uid,createdAt:serverTimestamp()});title.value='';notes.value='';}));const list=extraRow(body);
-extraStop=onSnapshot(collection(db,'organizer'),snap=>{list.replaceChildren();for(const d of snap.docs){const x=d.data();if(x.kind!==tab||x.archived)continue;const r=extraRow(list);extraText(r,x.title);extraText(r,[x.date,x.assignee,x.notes].filter(Boolean).join(' · '));if(x.boardId&&projects.some(b=>b.id===x.boardId))r.append(extraButton('Открыть доску',()=>{extra.close();switchProject(x.boardId)}));if(x.folderId&&folderDocs.some(f=>f.id===x.folderId&&!f.archived))r.append(extraButton('Открыть папку',()=>{extra.close();currentFolderId=x.folderId;refreshFolderDialog();folderDialog.showModal()}));if(/^https?:\/\//i.test(x.url||'')){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть ссылку';r.append(a);}if(tab==='tasks'){const st=extraSelect(r,'Статус',[['new','Новая'],['doing','В работе'],['done','Выполнена']]);st.value=x.status;st.onchange=()=>updateDoc(d.ref,{status:st.value}).catch(e=>toast(e.message));}if(tab==='polls'){const opts=x.notes.split('\n').map(v=>v.trim()).filter(Boolean);const ans=opts.length?extraSelect(r,'Ответ',opts.map(v=>[v,v])):extraField(r,'Ответ','textarea');ans.value=x.answers?.[cloudUser.uid]?.answer||ans.value;r.append(extraButton('Сохранить ответ',()=>updateDoc(d.ref,{['answers.'+cloudUser.uid]:{answer:ans.value,name:$('name').value.trim()||cloudUser.email||'Участник'}})));for(const a of Object.values(x.answers||{}))extraText(r,a.name+': '+a.answer);if(x.answer)extraText(r,'Прежний ответ: '+x.answer);}r.append(extraButton('Удалить',async()=>{if(confirm('Переместить запись в корзину?')){await updateDoc(d.ref,{archived:true});}}));}},e=>extraText(list,'Ошибка доступа: '+e.message));}
+function extraRender(tab){
+extraClose();extraTab=tab;extra.replaceChildren();
+const nav=extraRow(extra);
+for(const [k,t] of [['calendar','Календарь'],['tasks','Задачи'],['polls','Опросы'],['trash','Корзина'],['members','Участники'],['search','Поиск']])nav.append(extraButton(t,()=>extraRender(k)));
+nav.append(extraButton('Закрыть',()=>extra.close()));
+const body=document.createElement('section');extra.append(body);
+
+if(tab==='trash'){
+ extraStop=onSnapshot(collection(db,'organizer'),snap=>{
+  const old=body.querySelector('[data-organizer-trash]');if(old)old.remove();
+  const section=document.createElement('section');section.dataset.organizerTrash='1';body.append(section);
+  for(const d of snap.docs){const x=d.data();if(!x.archived)continue;const r=extraRow(section);extraText(r,x.title||'Запись');r.append(extraButton('Восстановить',()=>updateDoc(d.ref,{archived:false}))); }
+ },e=>toast(e.message));
+ for(const b of allBoards.filter(x=>x.archived)){const r=extraRow(body);extraText(r,'Доска: '+b.name);r.append(extraButton('Восстановить',async()=>{await updateDoc(doc(db,'boards',b.id),{archived:false});extra.close();}));}
+ for(const f of folderDocs.filter(x=>x.archived)){const r=extraRow(body);extraText(r,'Папка: '+f.name);r.append(extraButton('Восстановить',async()=>{await updateDoc(doc(db,'folders',f.id),{archived:false});extra.close();}));}
+ return;
+}
+if(tab==='members'){
+ extraText(body,'Управление участниками: пока доступны только уже зарегистрированные аккаунты по UID. Приглашения по ссылке потребуют серверной функции.');
+ const f=extraSelect(body,'Общая папка',folderDocs.filter(x=>!x.archived&&x.type==='shared').map(x=>[x.id,x.name]));
+ const u=extraField(body,'UID участника');
+ body.append(extraButton('Добавить участника',async()=>{if(!f.value||!u.value.trim())return;await updateDoc(doc(db,'folders',f.value),{memberUids:arrayUnion(u.value.trim())});toast('Участник добавлен');}));
+ body.append(extraButton('Убрать участника',async()=>{if(!f.value||!u.value.trim()||u.value.trim()===cloudUser.uid)return;await updateDoc(doc(db,'folders',f.value),{memberUids:arrayRemove(u.value.trim())});toast('Доступ отозван');}));
+ return;
+}
+if(tab==='search'){
+ const q=extraField(body,'Поиск по доскам и сообщениям');const results=extraRow(body);
+ q.oninput=()=>{results.replaceChildren();const v=q.value.trim().toLowerCase();if(!v)return;
+  for(const b of projects.filter(x=>x.name.toLowerCase().includes(v)))results.append(extraButton(b.name,()=>{extra.close();switchProject(b.id)}));
+  for(const m of cloudMessages.filter(x=>String(x.text||'').toLowerCase().includes(v)&&projects.some(b=>b.id===x.boardId)))results.append(extraButton((m.name||'')+': '+m.text,()=>{extra.close();switchProject(m.boardId);$('chat').style.display='flex'}));
+ };return;
+}
+
+let selectedDay=new Date();selectedDay.setHours(0,0,0,0);
+let monthCursor=new Date(selectedDay.getFullYear(),selectedDay.getMonth(),1);
+let organizerDocs=[];
+let list=extraRow(body);
+let createArea=document.createElement('section');body.append(createArea);
+if(tab==='calendar'){
+ const cal=document.createElement('section');
+ cal.style.cssText='margin:12px 0;padding:12px;border:1px solid #526174;border-radius:12px;background:#19283a';
+ const head=extraRow(cal);head.style.display='flex';head.style.alignItems='center';head.style.justifyContent='space-between';
+ const monthLabel=document.createElement('b');head.append(monthLabel);
+ const controls=document.createElement('div');controls.style.display='flex';controls.gap='6px';
+ const prev=extraButton('‹',()=>{monthCursor.setMonth(monthCursor.getMonth()-1);drawCalendar();});
+ const today=extraButton('Сегодня',()=>{selectedDay=new Date();selectedDay.setHours(0,0,0,0);monthCursor=new Date(selectedDay.getFullYear(),selectedDay.getMonth(),1);drawCalendar();});
+ const next=extraButton('›',()=>{monthCursor.setMonth(monthCursor.getMonth()+1);drawCalendar();});
+ controls.append(prev,today,next);head.append(controls);
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px';
+ cal.append(grid);body.append(cal);
+ function drawCalendar(){
+  monthLabel.textContent=monthCursor.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  grid.replaceChildren();
+  for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']){const h=document.createElement('div');h.textContent=day;h.style.cssText='text-align:center;font-size:12px;color:#b9c8da;padding:5px 0';grid.append(h);}
+  const first=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),1);
+  const offset=(first.getDay()+6)%7;
+  const count=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,0).getDate();
+  for(let i=0;i<offset;i++){const blank=document.createElement('div');grid.append(blank);}
+  for(let day=1;day<=count;day++){
+   const date=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),day);
+   const key=date.toLocaleDateString('sv-SE');
+   const events=organizerDocs.filter(d=>d.data().kind==='calendar'&&!d.data().archived&&String(d.data().date||'').slice(0,10)===key);
+   const b=document.createElement('button');b.type='button';b.style.cssText='min-height:58px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;white-space:normal;background:'+(date.getTime()===selectedDay.getTime()?'#3974db':'#26364b');
+   const n=document.createElement('span');n.textContent=day;b.append(n);
+   if(events.length){const dot=document.createElement('small');dot.textContent='•'.repeat(Math.min(events.length,3));dot.style.color='#7ee0a1';b.append(dot);}
+   b.onclick=()=>{selectedDay=date;drawCalendar();renderCalendarList();};grid.append(b);
+  }
+  renderCalendarList();
+ }
+ function renderCalendarList(){
+  list.replaceChildren();
+  const key=selectedDay.toLocaleDateString('sv-SE');
+  extraText(list,'События на '+selectedDay.toLocaleDateString('ru-RU'));
+  const matches=organizerDocs.filter(d=>{const x=d.data();return x.kind==='calendar'&&!x.archived&&String(x.date||'').slice(0,10)===key;});
+  if(!matches.length)extraText(list,'На этот день событий пока нет.');
+  for(const d of matches)renderRecord(list,d,'calendar');
+ }
+ drawCalendar();
+}
+const title=extraField(createArea,tab==='polls'?'Вопрос':'Название');
+const notes=extraField(createArea,tab==='polls'?'Варианты ответа (каждый с новой строки; пусто — свободный ответ)':'Заметки','textarea');
+const board=extraSelect(createArea,'Доска',[['','Без доски'],...projects.map(x=>[x.id,x.name])]);
+const date=tab==='polls'?null:extraField(createArea,'Дата и время','datetime-local');
+const link=tab==='calendar'?extraField(createArea,'Ссылка Zoom / Meet','url'):null;
+const folder=tab==='calendar'?extraSelect(createArea,'Папка',[['','Без папки'],...folderDocs.filter(x=>!x.archived).map(x=>[x.id,x.name])]):null;
+const assignee=tab==='tasks'?extraField(createArea,'Исполнитель (UID или имя)'):null;
+createArea.append(extraButton(tab==='calendar'?'Добавить событие':tab==='tasks'?'Создать задачу':'Создать опрос',async()=>{
+ if(!title.value.trim())return toast('Укажите название');
+ let url=link?.value.trim()||'';if(url&&!/^https?:\/\//i.test(url))return toast('Введите ссылку https://');
+ await addDoc(collection(db,'organizer'),{kind:tab,title:title.value.trim(),notes:notes.value,boardId:board.value,folderId:folder?.value||'',date:date?.value||'',url,assignee:assignee?.value||'',status:'new',ownerUid:cloudUser.uid,archived:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ title.value='';notes.value='';toast('Сохранено');
+}));
+function renderRecord(parent,d,kind){
+ const x=d.data();const r=extraRow(parent);extraText(r,x.title||'Без названия');
+ extraText(r,[x.date,x.assignee,x.notes].filter(Boolean).join(' · '));
+ if(x.boardId&&projects.some(b=>b.id===x.boardId))r.append(extraButton('Открыть доску',()=>{extra.close();switchProject(x.boardId)}));
+ if(x.folderId&&folderDocs.some(f=>f.id===x.folderId&&!f.archived))r.append(extraButton('Открыть папку',()=>{extra.close();currentFolderId=x.folderId;refreshFolderDialog();folderDialog.showModal()}));
+ if(/^https?:\/\//i.test(x.url||'')){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть ссылку';r.append(a);}
+ if(kind==='tasks'){const st=extraSelect(r,'Статус',[['new','Новая'],['doing','В работе'],['done','Выполнена']]);st.value=x.status||'new';st.onchange=()=>updateDoc(d.ref,{status:st.value,updatedAt:serverTimestamp()}).catch(e=>toast(e.message));}
+ if(kind==='polls'){const opts=String(x.notes||'').split('\n').map(v=>v.trim()).filter(Boolean);const ans=opts.length?extraSelect(r,'Ответ',opts.map(v=>[v,v])):extraField(r,'Ответ','textarea');ans.value=x.answers?.[cloudUser.uid]?.answer||ans.value;r.append(extraButton('Сохранить ответ',()=>updateDoc(d.ref,{['answers.'+cloudUser.uid]:{answer:ans.value,name:$('name').value.trim()||cloudUser.email||'Участник'}})));for(const a of Object.values(x.answers||{}))extraText(r,a.name+': '+a.answer);}
+ r.append(extraButton('В корзину',async()=>{if(confirm('Переместить запись в корзину?'))await updateDoc(d.ref,{archived:true,updatedAt:serverTimestamp()});}));
+}
+extraStop=onSnapshot(collection(db,'organizer'),snap=>{
+ organizerDocs=snap.docs;
+ if(tab==='calendar'){drawCalendar();return;}
+ list.replaceChildren();
+ for(const d of organizerDocs){const x=d.data();if(x.kind!==tab||x.archived)continue;renderRecord(list,d,tab);}
+},e=>extraText(list,'Ошибка доступа: '+e.message));
+}
 // Firebase session: browserLocalPersistence keeps the user signed in on this device.
 await setPersistence(auth,browserLocalPersistence);
 onAuthStateChanged(auth,async user=>{
