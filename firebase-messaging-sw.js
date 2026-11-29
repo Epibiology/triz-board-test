@@ -13,13 +13,14 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || "TRIZ BCI";
+  if(payload.data?.type!=="chat")return;
+  const title = payload.data?.title || "TRIZ BCI";
   const data = payload.data || {};
   const options = {
-    body: payload.notification?.body || "Новое событие в проекте",
+    body: data.body || "Новое сообщение",
     icon: "./3z-icon.png",
     badge: "./3z-icon.png",
-    tag: "3z-" + (data.type || "event") + "-" + (data.boardId || "general"),
+    tag: "3z-" + (data.messageId || crypto.randomUUID()),
     renotify: true,
     requireInteraction: true,
     vibrate: [200, 100, 200],
@@ -37,7 +38,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil((async () => {
     const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
-      if ("focus" in client) {
+      if ("focus" in client && client.url.startsWith(new URL("./",self.location.href).href)) {
         if ("navigate" in client) await client.navigate(target.href);
         await client.focus();
         return;
