@@ -163,7 +163,7 @@
 <div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button type="button" id="folderUp" disabled>← Назад</button><span id="folderPath" style="font-size:13px;color:#b9c8da">Все папки</span></div>
 <div id="folderList" style="max-height:220px;overflow:auto;margin:10px 0"></div>
 <footer style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button type="button" id="folderNewBoard">＋ Создать доску здесь</button><span style="display:flex;gap:8px"><button type="button" id="folderClose">Закрыть</button><button type="submit">Создать папку</button></span></footer>
-</form></dialog><dialog id="notificationDialog" style="max-width:520px;width:calc(100% - 24px);max-height:80vh;overflow:auto"><h3 style="margin-top:0">Уведомления</h3><div id="notificationList"></div><footer style="margin-top:12px"><button type="button" id="notificationMarkRead">Отметить всё прочитанным</button><button type="button" id="notificationClose">Закрыть</button></footer></dialog><div id="toast" hidden role="status"></div><script type="module">
+</form></dialog><dialog id="notificationDialog" style="max-width:520px;width:calc(100% - 24px);max-height:80vh;overflow:auto"><h3 style="margin-top:0">Уведомления</h3><div id="notificationList"></div><footer style="margin-top:12px"><button type="button" id="enablePushTop">Включить Push</button><button type="button" id="notificationMarkRead">Отметить всё прочитанным</button><button type="button" id="notificationClose">Закрыть</button></footer></dialog><div id="toast" hidden role="status"></div><script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
@@ -386,7 +386,7 @@ function playSoundAlert(kind='board'){
     if(!soundContext)soundContext=new AudioContextClass();
     if(soundContext.state!=='running')return;
     const now=soundContext.currentTime;
-    const frequencies=kind==='message'?[1046,784]:[784];
+    const frequencies=kind==='message'?[659,880,1175]:[784];
     frequencies.forEach((frequency,index)=>{
       const oscillator=soundContext.createOscillator();
       const gain=soundContext.createGain();
@@ -464,18 +464,9 @@ $('pattern').value=saved.pattern||'dots';$('material').value=saved.material||'#f
         const boardName=(projects.find(p=>p.id===saveBoardId)||{}).name||'Доска';
         await setDoc(doc(db,'boards',saveBoardId),{
           name:boardName,
-          pattern:savePattern, material:saveMaterial, archived:false
+          pattern:savePattern, material:saveMaterial
         },{merge:true});
 
-        // Не чаще одного push об изменении доски за 30 секунд.
-        const notifyNow = Date.now();
-        if (notifyNow - (boardNotifyTimes.get(saveBoardId) || 0) > 30000) {
-          boardNotifyTimes.set(saveBoardId, notifyNow);
-          notifyWorker('board', {
-            boardId: saveBoardId,
-            projectName: boardName
-          });
-        }
         if(active===saveBoardId)$('status').textContent='☁ Сохранено в облако';
       }catch(err){console.error(err);if(active===saveBoardId)$('status').textContent='Ошибка облачного сохранения';toast('Не удалось сохранить в облако: '+(err.code||err.message));}
     },350);
@@ -539,9 +530,9 @@ $('editorSize').oninput=()=>{$('inlineText').style.fontSize=Math.max(10,Math.min
 let editing=null,toastTimer;function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
 function openEditor(type,p,o=null){if(editing)finishEditor(true);editing={type,x:p.x,y:p.y,o,project:active,color:o?.color||$('color').value};let box=$('inlineEditor'),t=$('inlineText');box.style.display='block';box.style.width=Math.min($('stage').clientWidth-12,Math.max(210,(o?.w||200)*cam.z))+'px';box.style.left=Math.max(0,Math.min(p.x*cam.z+cam.x,$('stage').clientWidth-box.offsetWidth))+'px';box.style.top=Math.max(0,Math.min(p.y*cam.z+cam.y,$('stage').clientHeight-110))+'px';t.value=o?.text||'';$('editorSize').value=fontSize(o?.fontSize??$('fontSize').value);$('editorSize').oninput();t.focus();t.select()}
 function finishEditor(commit){if(!editing)return;let e=editing,t=$('inlineText').value;editing=null;$('inlineEditor').style.display='none';if(!commit||!t.trim()||e.project!==active)return;let fs=fontSize($('editorSize').value),{w,h}=textDimensions(t,fs);$('fontSize').value=fs;if(e.o){checkpoint();Object.assign(e.o,{text:t,w,h,fontSize:fs});render();save()}else add({type:e.type,x:e.x,y:e.y,text:t,w,h,fontSize:fs,color:e.color});setTool('select')}
-$('inlineOK').onclick=()=>finishEditor(true);$('inlineCancel').onclick=()=>finishEditor(false);$('inlineText').onkeydown=e=>{if(e.key==='Escape'||(e.key==='Enter'&&!e.shiftKey)){e.preventDefault();e.stopPropagation();finishEditor(e.key==='Enter')}};
+$('inlineOK').onclick=()=>finishEditor(true);$('inlineCancel').onclick=()=>finishEditor(false);$('inlineText').onkeydown=e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();e.stopPropagation();finishEditor(e.key==='Enter')}};
 function ask(title,value=null){return new Promise(resolve=>{let d=$('boardDialog'),i=$('dialogInput');$('dialogTitle').textContent=title;i.hidden=value===null;i.value=value||'';let result=null;d.onclose=()=>resolve(result);$('dialogForm').onsubmit=e=>{e.preventDefault();result=value===null?true:i.value;d.close()};$('dialogCancel').onclick=()=>d.close();d.showModal();if(value!==null){i.focus();i.select()}})}
-function zoom(f,x=svg.clientWidth/2,y=svg.clientHeight/2){let z=Math.max(.03,Math.min(20,cam.z*f));cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;cam.z=z;render();save()}svg.addEventListener('wheel',e=>{e.preventDefault();let r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);$('home').onclick=()=>{cam={x:0,y:0,z:1};render();save()};$('undo').onclick=()=>{if(history.length){future.push(JSON.stringify(data));data=JSON.parse(history.pop());render();save()}};$('redo').onclick=()=>{if(future.length){history.push(JSON.stringify(data));data=JSON.parse(future.pop());render();save()}};$('lineStyle').onchange=()=>{let o=data.find(n=>n.id===selected);if(o){checkpoint();o.style=$('lineStyle').value;render();save()}};$('pattern').onchange=$('material').onchange=()=>{render();save()};$('image').onclick=()=>$('file').click();$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;let origin=active,r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{if(origin!==active){toast('Доска изменилась, загрузите фото повторно');return}let w=Math.min(600,im.width);add({type:'image',x:(100-cam.x)/cam.z,y:(100-cam.y)/cam.z,w,h:w*im.height/im.width,src:r.result})};im.src=r.result};r.readAsDataURL(f);$('file').value=''};function download(s,type,name){let u=URL.createObjectURL(new Blob([s],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}$('export').onclick=()=>{let b=world.getBBox(),c=world.cloneNode(true);c.removeAttribute('transform');download(`<svg xmlns="${ns}" viewBox="${b.x-20} ${b.y-20} ${Math.max(40,b.width+40)} ${Math.max(40,b.height+40)}">${new XMLSerializer().serializeToString(c)}</svg>`,'image/svg+xml','board.svg')};$('backup').onclick=()=>download(JSON.stringify({data,cam,pattern:$('pattern').value,material:$('material').value}),'application/json','board.json');$('restore').onclick=()=>$('importFile').click();$('importFile').onchange=async()=>{try{let s=JSON.parse(await $('importFile').files[0].text());if(!Array.isArray(s.data))throw 0;checkpoint();data=s.data;cam=s.cam||cam;$('pattern').value=s.pattern||'dots';$('material').value=s.material||'#fafafa';render();save()}catch{toast('Неверный файл')}};document.addEventListener('keydown',e=>{if(editing||$('boardDialog').open||['INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'&&selected){checkpoint();data=data.filter(o=>o.id!==selected&&o.from!==selected&&o.to!==selected);selected=null;render();save()}});$('login').onsubmit=async e=>{
+function zoom(f,x=svg.clientWidth/2,y=svg.clientHeight/2){let z=Math.max(.03,Math.min(20,cam.z*f));cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;cam.z=z;render();save()}svg.addEventListener('wheel',e=>{e.preventDefault();let r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);$('home').onclick=()=>{cam={x:0,y:0,z:1};render();save()};$('undo').onclick=()=>{if(history.length){future.push(JSON.stringify(data));data=JSON.parse(history.pop());render();save()}};$('redo').onclick=()=>{if(future.length){history.push(JSON.stringify(data));data=JSON.parse(future.pop());render();save()}};$('lineStyle').onchange=()=>{let o=data.find(n=>n.id===selected);if(o){checkpoint();o.style=$('lineStyle').value;render();save()}};$('pattern').onchange=$('material').onchange=()=>{render();save()};$('image').onclick=()=>$('file').click();$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;let origin=active,r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{if(origin!==active){toast('Доска изменилась, загрузите фото повторно');return}let w=Math.min(600,im.width);const canvas=document.createElement('canvas');const scale=Math.min(1,1000/Math.max(im.width,im.height));canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);let compressed=canvas.toDataURL('image/jpeg',0.7);if(compressed.length>220000)compressed=canvas.toDataURL('image/jpeg',0.4);if(JSON.stringify(data).length+compressed.length>750000){toast('Недостаточно места на доске для фото');return;}add({type:'image',x:(100-cam.x)/cam.z,y:(100-cam.y)/cam.z,w,h:w*im.height/im.width,src:compressed})};im.src=r.result};r.readAsDataURL(f);$('file').value=''};function download(s,type,name){let u=URL.createObjectURL(new Blob([s],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}$('export').onclick=()=>{let b=world.getBBox(),c=world.cloneNode(true);c.removeAttribute('transform');download(`<svg xmlns="${ns}" viewBox="${b.x-20} ${b.y-20} ${Math.max(40,b.width+40)} ${Math.max(40,b.height+40)}">${new XMLSerializer().serializeToString(c)}</svg>`,'image/svg+xml','board.svg')};$('backup').onclick=()=>download(JSON.stringify({data,cam,pattern:$('pattern').value,material:$('material').value}),'application/json','board.json');$('restore').onclick=()=>$('importFile').click();$('importFile').onchange=async()=>{try{let s=JSON.parse(await $('importFile').files[0].text());if(!Array.isArray(s.data))throw 0;checkpoint();data=s.data;cam=s.cam||cam;$('pattern').value=s.pattern||'dots';$('material').value=s.material||'#fafafa';render();save()}catch{toast('Неверный файл')}};document.addEventListener('keydown',e=>{if(editing||$('boardDialog').open||['INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'&&selected){checkpoint();data=data.filter(o=>o.id!==selected&&o.from!==selected&&o.to!==selected);selected=null;render();save()}});$('login').onsubmit=async e=>{
   e.preventDefault();
   const button=$('login').querySelector('button[type="submit"],button:not([type])');
   $('error').textContent='Проверяем данные входа…';
@@ -616,14 +607,16 @@ $('send').onsubmit=async e=>{
   let name=$('name').value.trim()||$('email')?.value?.split('@')[0]||'Участник';
   store.setItem('triz-name',name);
   try{
-    await addDoc(collection(db,'messages'),{
+    const sendingBoard=active;
+    const sentMessage=await addDoc(collection(db,'messages'),{
       uid:cloudUser.uid,name,
-      text:JSON.stringify({boardId:active,text}),
+      text:JSON.stringify({boardId:sendingBoard,text}),
       created:serverTimestamp()
     });
-    const projectName = (projects.find(p=>p.id===active)||{}).name || 'Проект';
+    const projectName = (projects.find(p=>p.id===sendingBoard)||{}).name || 'Проект';
     const pushResult = await notifyWorker('chat', {
-      boardId: active,
+      boardId: sendingBoard,
+      messageId: sentMessage.id,
       projectName,
       senderName: name,
       message: text
@@ -656,15 +649,15 @@ async function registerPushForDevice(requestPermission = false) {
   }, { merge: true });
   if (fcmForegroundUnsubscribe) fcmForegroundUnsubscribe();
   fcmForegroundUnsubscribe = onMessage(fcmMessaging, async payload => {
-    const title = payload.notification?.title || 'TRIZ BCI';
-    const body = payload.notification?.body || 'Новое событие в проекте';
-    addAppNotification({ title, body, projectName: payload.data?.projectName || 'TRIZ BCI', boardId: payload.data?.boardId || null });
-    playSoundAlert('message');
+    if(payload.data?.type!=='chat')return;
+    const title = payload.data?.title || payload.notification?.title || 'TRIZ BCI';
+    const body = payload.data?.body || payload.notification?.body || 'Новое сообщение';
+
     try {
       const sw = await navigator.serviceWorker.ready;
       await sw.showNotification(title, {
         body, icon: './3z-icon.png', badge: './3z-icon.png',
-        tag: '3z-' + (payload.data?.type || 'event') + '-' + (payload.data?.boardId || 'general'),
+        tag: '3z-' + (payload.data?.messageId || crypto.randomUUID()),
         renotify: true, requireInteraction: true,
         data: payload.data || {}, vibrate: [200, 100, 200]
       });
@@ -683,7 +676,7 @@ async function enablePushNotifications() {
     toast('Не удалось включить Push: ' + (err.code || err.message));
   }
 }
-$('notify').onclick = enablePushNotifications;function startBoardSync(){
+$('notify').onclick = enablePushNotifications;$('enablePushTop').onclick=enablePushNotifications;function startBoardSync(){
   if(stopBoard){stopBoard();stopBoard=null;}
   boardSnapshotReady=false;
   lastBoardSnapshotValue=null;
@@ -699,7 +692,7 @@ $('notify').onclick = enablePushNotifications;function startBoardSync(){
       const incomingValue=snap.data().value||'{}';
       if(boardSnapshotReady && incomingValue!==lastBoardSnapshotValue){
         if(ownBoardValues.has(incomingValue))ownBoardValues.delete(incomingValue);
-        else {playSoundAlert('board');addAppNotification({title:'Изменена доска',body:'Участник обновил содержимое доски',projectName:(projects.find(p=>p.id===active)||{}).name||'Проект',boardId:active});}
+        
       }
       lastBoardSnapshotValue=incomingValue;
       boardSnapshotReady=true;
@@ -720,7 +713,7 @@ function startMessageSync(){
   if(stopMessages){stopMessages();stopMessages=null;}
   if(!cloudEnabled)return;
   messageSnapshotReady=false;
-  stopMessages=onSnapshot(query(collection(db,'messages'),orderBy('created','asc'),limit(150)),snap=>{
+  stopMessages=onSnapshot(query(collection(db,'messages'),orderBy('created','desc'),limit(150)),snap=>{
     const parsed=snap.docs.map(d=>({id:d.id,...d.data()})).map(m=>{
       try{const payload=JSON.parse(m.text);if(payload&&typeof payload==='object')return {...m,boardId:payload.boardId,text:payload.text};}catch{}
       return {...m,boardId:'legacy'};
@@ -729,25 +722,21 @@ function startMessageSync(){
       for(const change of snap.docChanges()){
         if(change.type!=='added')continue;
         const m=parsed.find(x=>x.id===change.doc.id);
-        if(!m||m.uid===cloudUser?.uid||m.boardId!==active)continue;
+        if(!m||m.uid===cloudUser?.uid)continue;
+        const board=projects.find(p=>p.id===m.boardId);
+        if(!board|| (board.folderId&&!folderDocs.some(f=>f.id===board.folderId)))continue;
         playSoundAlert('message');
         const projectName=(projects.find(p=>p.id===m.boardId)||{}).name||'Проект';
         addAppNotification({title:'Новое сообщение · '+(m.name||'Участник'),body:m.text,projectName,boardId:m.boardId});
-        if('Notification'in window&&Notification.permission==='granted'){
-          try{
-            const n=new Notification('Новое сообщение · '+(m.name||'Участник'),{
-              body:m.text,tag:'triz-chat-'+m.id,renotify:false
-            });
-            n.onclick=()=>{window.focus();$('chat').style.display='flex';n.close();};
-          }catch(err){console.warn('Notification unavailable',err);}
-        }
+
       }
     }
-    cloudMessages=parsed;
+    cloudMessages=parsed.reverse();
     messageSnapshotReady=true;
     showChat();
   },err=>{console.error(err);toast('Ошибка загрузки чата: '+err.message);});
 }
+function historyReplace(url){window.history.replaceState(null,'',url);}
 function startCloud(){
   cloudEnabled=true;
   if(stopBoards)stopBoards();
@@ -771,6 +760,8 @@ function startCloud(){
       return;
     }
     projects=incoming.map(p=>({id:p.id,name:p.name||'Без названия',folderId:p.folderId||null}));
+    const requested=new URL(location.href).searchParams.get('board');
+    if(requested&&projects.some(p=>p.id===requested)){switchProject(requested,false);$('chat').style.display='flex';const url=new URL(location.href);url.searchParams.delete('board');historyReplace(url);return;}
     if(!projects.some(p=>p.id===active)){
       active=projects[0].id;
       key=active==='legacy'?'triz-board-v1':'triz-board-v2-'+active;
@@ -791,7 +782,7 @@ function persistProjectsLocal(){
     const p=projects.find(p=>p.id===active);
     if(p)setDoc(doc(db,'boards',active),{name:p.name,folderId:p.folderId||null,pattern:$('pattern').value,material:$('material').value,archived:false},{merge:true}).catch(err=>toast('Не удалось сохранить название доски: '+err.message));
   }
-}function switchProject(next,keep=true){if(drag)return;finishEditor(false);if(keep)save();active=next;key=active==='legacy'?'triz-board-v1':'triz-board-v2-'+active;chatKey=active==='legacy'?'triz-chat':'triz-chat-v2-'+active;let s=load();data=s.data||[];restoreCamera();$('pattern').value=s.pattern||'dots';$('material').value=s.material||'#fafafa';history=[];future=[];selected=null;linkStart=null; $('msg').value='';persistProjects();render();showChat();if(cloudEnabled)startBoardSync()}$('projects').onchange=()=>switchProject($('projects').value);
+}function switchProject(next,keep=true){if(drag)return;finishEditor(false);if(keep)save();active=next;key=active==='legacy'?'triz-board-v1':'triz-board-v2-'+active;chatKey=active==='legacy'?'triz-chat':'triz-chat-v2-'+active;let s=load();data=s.data||[];restoreCamera();$('pattern').value=s.pattern||'dots';$('material').value=s.material||'#fafafa';history=[];future=[];selected=null;linkStart=null; $('msg').value='';persistProjectsLocal();projectMenu();render();showChat();if(cloudEnabled)startBoardSync()}$('projects').onchange=()=>switchProject($('projects').value);
 async function createBoardInFolder(folderId=null){
   const name=await ask('Название новой доски','Новая доска');
   if(!name?.trim())return;
