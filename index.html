@@ -172,7 +172,7 @@ import {
   signInWithEmailAndPassword, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  getFirestore, doc, getDoc, getDocFromServer, runTransaction, setDoc, updateDoc, deleteDoc,
   collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -598,6 +598,31 @@ function showChat(){
   }
   if(wasNearBottom||container.children.length<=1)container.scrollTop=container.scrollHeight;
 }
+async function repairMissingFolder(boardId){
+  const user=cloudUser;
+  if(!user)return false;
+  const ref=doc(db,'boards',boardId);
+  const snap=await getDocFromServer(ref);
+  const old=snap.data()?.folderId;
+  if(!snap.exists()||!old)return false;
+  const missing=await getDocFromServer(doc(db,'folders',old));
+  if(missing.exists())return false;
+  const options=folderDocs.filter(f=>f.ownerUid===user.uid);
+  if(!options.length){toast('Создайте свою общую папку через меню «Папки», затем повторите отправку.');return false;}
+  const choice=await ask('Папка доски «'+(snap.data().name||'Доска')+'» отсутствует. Выберите номер своей папки. Доступ будет определяться участниками выбранной папки. '+options.map((f,i)=>(i+1)+': '+f.name+' ('+(f.type==='shared'?'общая':'личная')+')').join(' | '),'');
+  if(choice===null||!/^\d+$/.test(choice.trim()))return false;
+  const target=options[Number(choice)-1];
+  if(!target||cloudUser?.uid!==user.uid)return false;
+  if(!await ask('Переместить доску в «'+target.name+'»? Участники этой папки получат доступ к доске.',null))return false;
+  await runTransaction(db,async tx=>{
+    const b=await tx.get(ref),o=await tx.get(doc(db,'folders',old)),n=await tx.get(doc(db,'folders',target.id));
+    if(!b.exists()||b.data().folderId!==old||o.exists()||!n.exists()||n.data().ownerUid!==user.uid||cloudUser?.uid!==user.uid)throw new Error('Данные изменились. Повторите операцию.');
+    tx.update(ref,{folderId:target.id});
+  });
+  const local=projects.find(p=>p.id===boardId);if(local)local.folderId=target.id;
+  persistProjectsLocal();
+  toast('Привязка доски восстановлена');return true;
+}
 $('name').value=store.getItem('triz-name')||'';
 $('send').onsubmit=async e=>{
   e.preventDefault();
@@ -614,14 +639,19 @@ $('send').onsubmit=async e=>{
       created:serverTimestamp()
     });
     const projectName = (projects.find(p=>p.id===sendingBoard)||{}).name || 'Проект';
-    const pushResult = await notifyWorker('chat', {
+    const pushPayload = {
       boardId: sendingBoard,
       messageId: sentMessage.id,
       projectName,
       senderName: name,
       message: text
-    });
+    };
+    let pushResult = await notifyWorker('chat', pushPayload);
     $('msg').value='';
+    if(pushResult?.error==='Folder not found'){
+      try{if(await repairMissingFolder(sendingBoard))pushResult=await notifyWorker('chat',pushPayload);}
+      catch(err){toast('Сообщение сохранено. Не удалось восстановить папку: '+err.message);return;}
+    }
     if (!pushResult?.httpOk) {
       toast('Сообщение отправлено, но Worker не отправил Push: ' + (pushResult?.error || pushResult?.httpStatus || 'ошибка'));
     } else if (Number(pushResult.sent || 0) === 0) {
