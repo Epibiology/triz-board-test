@@ -1059,6 +1059,7 @@ if(tab==='search'){
 let selectedDay=new Date();selectedDay.setHours(0,0,0,0);
 let monthCursor=new Date(selectedDay.getFullYear(),selectedDay.getMonth(),1);
 let organizerDocs=[];
+let drawCalendar=()=>{};
 let list=extraRow(body);
 let createArea=document.createElement('section');body.append(createArea);
 if(tab==='calendar'){
@@ -1073,7 +1074,7 @@ if(tab==='calendar'){
  controls.append(prev,today,next);head.append(controls);
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px';
  cal.append(grid);body.append(cal);
- function drawCalendar(){
+ drawCalendar=function(){
   monthLabel.textContent=monthCursor.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
   grid.replaceChildren();
   for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']){const h=document.createElement('div');h.textContent=day;h.style.cssText='text-align:center;font-size:12px;color:#b9c8da;padding:5px 0';grid.append(h);}
@@ -1098,7 +1099,7 @@ if(tab==='calendar'){
    b.onclick=()=>{selectedDay=date;drawCalendar();renderCalendarList();};grid.append(b);
   }
   renderCalendarList();
- }
+ };
  function renderCalendarList(){
   list.replaceChildren();
   const key=selectedDay.toLocaleDateString('sv-SE');
