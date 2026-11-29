@@ -1,3 +1,26 @@
+
+self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const target = new URL("./", self.location.href);
+  if (data.boardId) target.searchParams.set("board", data.boardId);
+
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if ("focus" in client && client.url.startsWith(self.registration.scope)) {
+        if ("navigate" in client) await client.navigate(target.href);
+        await client.focus();
+        return;
+      }
+    }
+    await clients.openWindow(target.href);
+  })());
+});
+
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
@@ -12,38 +35,19 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  if(payload.data?.type!=="chat")return;
-  const title = payload.data?.title || "TRIZ BCI";
+messaging.onBackgroundMessage(payload => {
+  const title = payload.data?.title || payload.notification?.title || "TRIZ BCI";
   const data = payload.data || {};
   const options = {
-    body: data.body || "Новое сообщение",
+    body: payload.data?.body || payload.notification?.body || "Новое событие в проекте",
     icon: "./3z-icon.png",
     badge: "./3z-icon.png",
-    tag: "3z-" + (data.messageId || crypto.randomUUID()),
+    tag: "3z-" + (data.type || "event") + "-" + (data.eventId || data.messageId || data.boardId || "general"),
     renotify: true,
     requireInteraction: true,
+    silent: false,
     vibrate: [200, 100, 200],
     data
   };
   return self.registration.showNotification(title, options);
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const data = event.notification.data || {};
-  const target = new URL("./", self.location.href);
-  if (data.boardId) target.searchParams.set("board", data.boardId);
-
-  event.waitUntil((async () => {
-    const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if ("focus" in client && client.url.startsWith(new URL("./",self.location.href).href)) {
-        if ("navigate" in client) await client.navigate(target.href);
-        await client.focus();
-        return;
-      }
-    }
-    await clients.openWindow(target.href);
-  })());
 });
