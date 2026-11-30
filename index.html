@@ -182,6 +182,7 @@
 </dialog><div id="toast" hidden role="status"></div><script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { createProfilesApi } from "./profiles.js";
 import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import {
   getAuth, setPersistence, browserLocalPersistence,
@@ -254,6 +255,7 @@ async function notifyWorker(type, payload = {}) {
 
 
 let cloudUser = null, cloudEnabled = false, cloudApplying = false;
+const profilesApi = createProfilesApi({ notifyWorker });
 let stopBoards = null, stopBoard = null, stopMessages = null;
 let cloudSaveTimer = null, cloudMessages = [], messageSnapshotReady=false;
 let appNotifications=[];
@@ -1121,18 +1123,6 @@ if(tab==='members'){
  const profileMeta=document.createElement('small');
  profileMeta.style.cssText='display:block;color:#b9c8da;margin:4px 0 8px';
  profileCard.append(profileMeta);
- const saveProfile=extraButton('Сохранить ник',async()=>{
-   saveProfile.disabled=true;
-   try{
-     const r=await notifyWorker('profileset',{nickname:nickname.value.trim()});
-     if(!r.ok)throw Error(r.error||'Не удалось сохранить ник');
-     profileMeta.textContent='Ник сохранён: @'+r.nickname;
-     toast('Профиль обновлён');
-     await loadMembers();
-   }catch(e){toast('Ошибка профиля: '+(e.message||e));}
-   finally{saveProfile.disabled=false;}
- });
- profileCard.append(saveProfile);
 
  const roster=document.createElement('section');
  roster.style.cssText='padding:12px;margin:10px 0;border:1px solid #526174;border-radius:12px;background:#19283a';
@@ -1142,10 +1132,9 @@ if(tab==='members'){
 
  async function loadMembers(){
    rosterList.replaceChildren();
-   const r=await notifyWorker('memberslist');
-   if(!r.ok)throw Error(r.error||'Не удалось загрузить участников');
+   const r=await profilesApi.listMembers();
    rosterTitle.textContent='Участники команды · '+r.activeCount+'/'+r.memberLimit;
-   for(const m of r.members||[]){
+   for(const m of r.members){
      const row=document.createElement('div');
      row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;background:#26364b';
      const avatar=document.createElement('span');
@@ -1157,19 +1146,30 @@ if(tab==='members'){
      const role=document.createElement('small');role.style.cssText='display:block;color:#b9c8da';role.textContent=m.role==='owner'?'Главный организатор':'Участник команды';
      info.append(name,role);row.append(avatar,info);rosterList.append(row);
    }
-   if(!(r.members||[]).length)extraText(rosterList,'Активных участников пока нет.');
+   if(!r.members.length)extraText(rosterList,'Активных участников пока нет.');
    return r;
  }
+
  let currentProfile=null;
  try{
-   currentProfile=await notifyWorker('profileget');
-   if(!currentProfile.ok)throw Error(currentProfile.error||'Не удалось загрузить профиль');
-   nickname.value=currentProfile.nickname||'';
+   currentProfile=await profilesApi.getProfile();
+   nickname.value=currentProfile.nickname;
    profileMeta.textContent=(currentProfile.role==='owner'?'Главный организатор':'Участник')+' · UID: '+currentProfile.uid;
  }catch(e){profileMeta.textContent='Не удалось загрузить профиль: '+(e.message||e);}
 
- let rosterData=null;
- try{rosterData=await loadMembers();}catch(e){extraText(rosterList,'Ошибка загрузки участников: '+(e.message||e));}
+ const saveProfile=extraButton('Сохранить ник',async()=>{
+   saveProfile.disabled=true;
+   try{
+     const result=await profilesApi.setNickname(nickname.value);
+     profileMeta.textContent=(result.role==='owner'?'Главный организатор':'Участник')+' · Ник: @'+result.nickname;
+     toast('Профиль обновлён');
+     await loadMembers();
+   }catch(e){toast('Ошибка профиля: '+(e.message||e));}
+   finally{saveProfile.disabled=false;}
+ });
+ profileCard.append(saveProfile);
+
+ try{await loadMembers();}catch(e){extraText(rosterList,'Ошибка загрузки участников: '+(e.message||e));}
 
  if(currentProfile?.role==='owner'){
    const inviteCard=document.createElement('section');
@@ -1179,11 +1179,11 @@ if(tab==='members'){
    const email=extraField(inviteCard,'Почта нового участника','email');
    const link=extraField(inviteCard,'Ссылка приглашения');link.readOnly=true;
    inviteCard.append(extraButton('Создать приглашение',async()=>{
-     if(!email.value.trim())return toast('Укажите электронную почту');
-     const r=await notifyWorker('invitecreate',{email:email.value.trim()});
-     if(!r.ok)throw Error(r.error||'Не удалось создать приглашение');
-     const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',r.invite);
-     link.value=u.href;link.select();toast('Приглашение создано');
+     try{
+       const result=await profilesApi.createEmailInvitation(email.value);
+       const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',result.invite);
+       link.value=u.href;link.select();toast('Приглашение создано');
+     }catch(e){toast('Ошибка приглашения: '+(e.message||e));}
    }));
  }else{
    extraText(body,'Приглашения новых участников доступны главному организатору.');
