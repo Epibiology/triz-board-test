@@ -1093,7 +1093,7 @@ let extraTab='calendar' ,extraStop=null;
 function extraClose(){if(extraStop){extraStop();extraStop=null;}}
 extra.addEventListener('close',extraClose);
 $('extraOpen').onclick=()=>{if(!cloudEnabled||!cloudUser)return toast('Войдите в аккаунт');extra.showModal();extraRender('calendar');};
-function extraRender(tab){
+async function extraRender(tab){
 extraClose();extraTab=tab;extra.replaceChildren();
 const nav=extraRow(extra);
 for(const [k,t] of [['calendar','Календарь'],['tasks','Задачи'],['polls','Опросы'],['trash','Корзина'],['members','Участники'],['search','Поиск'],['audit','История']])nav.append(extraButton(t,()=>extraRender(k)));
