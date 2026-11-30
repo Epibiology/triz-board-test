@@ -1,0 +1,123 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function member() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.active == true;
+    }
+
+    match /chatFiles/{id} {
+      allow get: if member();
+      allow list, update, delete: if false;
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['id','name','size','encoded','uid','boardId','created'])
+        && request.resource.data.keys().hasAll(['id','name','size','encoded','uid','boardId','created'])
+        && request.resource.data.id == id
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.boardId is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 180
+        && request.resource.data.size is int
+        && request.resource.data.size > 0
+        && request.resource.data.size <= 716800
+        && request.resource.data.encoded is string
+        && request.resource.data.encoded.size() <= 955736
+        && request.resource.data.created == request.time;
+    }
+
+    match /members/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /boards/{id} {
+      allow read: if member();
+      allow create, update: if member()
+        && request.resource.data.keys().hasOnly([
+          'name', 'pattern', 'material', 'archived', 'folderId', 'trashGroup'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.archived is bool
+        && (!('folderId' in request.resource.data) || request.resource.data.folderId == null || request.resource.data.folderId is string)
+        && (!('trashGroup' in request.resource.data) || request.resource.data.trashGroup == null || request.resource.data.trashGroup is string);
+      allow delete: if false;
+    }
+
+    match /objects/{id} {
+      allow read, delete: if member();
+      allow create, update: if member()
+        && request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value is string
+        && request.resource.data.value.size() <= 850000;
+    }
+
+    match /messages/{mid} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 4000
+        && request.resource.data.created == request.time;
+      allow update, delete: if false;
+    }
+
+    match /folders/{folderId} {
+      allow get, list: if member()
+        && (resource.data.ownerUid == request.auth.uid || request.auth.uid in resource.data.memberUids);
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['name', 'type', 'ownerUid', 'memberUids', 'parentId', 'createdAt', 'schemaVersion'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids is list
+        && request.resource.data.schemaVersion == 1
+        && ((request.resource.data.type == 'personal' && request.resource.data.memberUids.size() == 0)
+          || (request.resource.data.type == 'shared' && request.auth.uid in request.resource.data.memberUids));
+      allow update: if member() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if member() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /fcmTokens/{tokenId} {
+      allow create, update: if member()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 4096;
+      allow get, list: if member() && resource.data.uid == request.auth.uid;
+      allow delete: if member() && resource.data.uid == request.auth.uid;
+    }
+
+    match /organizer/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if member() && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+    }
+
+    match /auditLog/{entryId} {
+      allow get, list: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['action', 'boardId', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['action', 'boardId', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 120
+        && request.resource.data.boardId is string
+        && request.resource.data.boardId.size() <= 150
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
