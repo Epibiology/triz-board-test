@@ -1,8 +1,6 @@
-
 self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
-
-self.addEventListener("notificationclick", event => {
+self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const data = event.notification.data || {};
   const target = new URL("./", self.location.href);
@@ -35,7 +33,7 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage(payload => {
+messaging.onBackgroundMessage((payload) => {
   const title = payload.data?.title || payload.notification?.title || "TRIZ BCI";
   const data = payload.data || {};
   const options = {
@@ -51,3 +49,4 @@ messaging.onBackgroundMessage(payload => {
   };
   return self.registration.showNotification(title, options);
 });
+
