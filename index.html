@@ -356,10 +356,44 @@ async function refreshFolderDialog(){
 }
 $('folderUp').onclick=()=>{const current=folderDocs.find(f=>f.id===currentFolderId);currentFolderId=current?.parentId||null;refreshFolderDialog();};
 function startFolderSync(){
-  if(stopFoldersOwner)stopFoldersOwner();
-  if(stopFoldersShared)stopFoldersShared();
+  if(stopFoldersOwner){stopFoldersOwner();stopFoldersOwner=null;}
+  if(stopFoldersShared){stopFoldersShared();stopFoldersShared=null;}
   if(!cloudEnabled||!cloudUser)return;
-  stopFoldersOwner=onSnapshot(collection(db,'folders'),snap=>{folderDocs=snap.docs.map(d=>({id:d.id,...d.data()}));if(folderDialog.open)refreshFolderDialog();},e=>toast(e.message));
+
+  // Firestore Rules are not filters. Load only documents the signed-in
+  // member is allowed to see, using queries that match the folder ACL.
+  const uid=cloudUser.uid;
+  const ownedFolders=new Map();
+  const sharedFolders=new Map();
+  const publishVisibleFolders=()=>{
+    const merged=new Map([...ownedFolders,...sharedFolders]);
+    folderDocs=[...merged.values()];
+    if(folderDialog.open)refreshFolderDialog();
+  };
+  const folderError=(label,e)=>{
+    console.error(label,e);
+    toast(label+': '+(e.code||e.message||'ошибка доступа'));
+  };
+
+  stopFoldersOwner=onSnapshot(
+    query(collection(db,'folders'),where('ownerUid','==',uid)),
+    snap=>{
+      ownedFolders.clear();
+      snap.docs.forEach(d=>ownedFolders.set(d.id,{id:d.id,...d.data()}));
+      publishVisibleFolders();
+    },
+    e=>folderError('Не удалось загрузить ваши папки',e)
+  );
+
+  stopFoldersShared=onSnapshot(
+    query(collection(db,'folders'),where('memberUids','array-contains',uid)),
+    snap=>{
+      sharedFolders.clear();
+      snap.docs.forEach(d=>sharedFolders.set(d.id,{id:d.id,...d.data()}));
+      publishVisibleFolders();
+    },
+    e=>folderError('Не удалось загрузить общие папки',e)
+  );
 }
 $('folderForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -1078,49 +1112,10 @@ if(tab==='trash'){
  return;
 }
 if(tab==='members'){
- extraText(body,'Команда: максимум 12 активных участников, включая главного организатора. Ники используются для удобного поиска; права доступа по-прежнему проверяются по Firebase UID.');
- const profileBox=document.createElement('section');profileBox.style.cssText='padding:12px;margin:10px 0;border:1px solid #526174;border-radius:10px';
- body.append(profileBox);
- const profileLabel=document.createElement('b');profileLabel.textContent='Мой профиль';profileBox.append(profileLabel);
- const nickname=extraField(profileBox,'Ник (3–24 символа: латиница, цифры, _)');nickname.value='';
- const roleLine=document.createElement('div');roleLine.style.cssText='margin:6px 0;color:#b9c8da';profileBox.append(roleLine);
- const saveNick=extraButton('Сохранить ник',async()=>{
-   const r=await notifyWorker('profileSet',{nickname:nickname.value.trim()});
-   if(!r.ok)throw Error(r.error||'Не удалось сохранить ник');
-   roleLine.textContent='Роль: '+(r.role==='owner'?'Главный организатор':'Участник');
-   toast('Ник сохранён');
-   await renderRoster();
- });
- profileBox.append(saveNick);
- const rosterBox=document.createElement('section');rosterBox.style.cssText='padding:12px;margin:10px 0;border:1px solid #526174;border-radius:10px';
- body.append(rosterBox);
- const rosterTitle=document.createElement('b');rosterTitle.textContent='Участники';rosterBox.append(rosterTitle);
- const rosterList=document.createElement('div');rosterList.style.marginTop='8px';rosterBox.append(rosterList);
- async function renderRoster(){
-   const [me,list]=await Promise.all([notifyWorker('profileGet'),notifyWorker('membersList')]);
-   if(!me.ok)throw Error(me.error||'Не удалось загрузить профиль');
-   if(!list.ok)throw Error(list.error||'Не удалось загрузить участников');
-   nickname.value=me.nickname||'';
-   roleLine.textContent='Роль: '+(me.role==='owner'?'Главный организатор':'Участник')+' · '+list.activeCount+' из '+list.memberLimit;
-   rosterList.replaceChildren();
-   for(const m of list.members){
-     const row=extraRow(rosterList);
-     const label=(m.nickname?'@'+m.nickname:(m.displayName||'Участник'))+(m.role==='owner'?' · Главный организатор':'');
-     extraText(row,label);
-   }
-   inviteArea.style.display=me.role==='owner'?'block':'none';
- }
- const inviteArea=document.createElement('section');inviteArea.style.cssText='display:none;padding:12px;margin:10px 0;border:1px solid #526174;border-radius:10px';body.append(inviteArea);
- const inviteTitle=document.createElement('b');inviteTitle.textContent='Пригласить участника';inviteArea.append(inviteTitle);
- const email=extraField(inviteArea,'Электронная почта нового участника','email');
- const link=extraField(inviteArea,'Ссылка приглашения');link.readOnly=true;
- inviteArea.append(extraButton('Создать приглашение',async()=>{
-   const r=await notifyWorker('inviteCreate',{email:email.value.trim()});
-   if(!r.ok)throw Error(r.error||'Не удалось создать приглашение');
-   const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',r.invite);
-   link.value=u.href;link.select();toast('Приглашение создано на 24 часа');
- }));
- renderRoster().catch(e=>extraText(body,'Ошибка загрузки участников: '+e.message));
+ extraText(body,'Все активные участники имеют общие права. Приглашение одноразовое, действует 24 часа.');
+ const email=extraField(body,'Почта нового участника','email');
+ const link=extraField(body,'Ссылка приглашения');link.readOnly=true;
+ body.append(extraButton('Создать приглашение',async()=>{const r=await notifyWorker('inviteCreate',{email:email.value.trim()});if(!r.ok)throw Error(r.error);const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',r.invite);link.value=u.href;link.select();}));
  return;
 }
 if(tab==='search'){
