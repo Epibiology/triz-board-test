@@ -803,7 +803,7 @@ async function repairMissingFolder(boardId){
   toast('Привязка доски восстановлена');return true;
 }
 $('name').value=store.getItem('triz-name')||'';
-async function uploadChatAttachment(file, boardId){
+async function uploadChatAttachment(file, boardId, conversationId=null){
   if(!cloudUser||!boardId)throw new Error('Войдите и выберите доску');
   if(!/\.(png|jpe?g|gif|webp|pdf|docx?|xlsx?|pptx?|txt|zip)$/i.test(file.name))throw new Error('Этот тип файла не поддерживается');
   if(file.size>700*1024||!file.size)throw new Error('Размер файла должен быть от 1 байта до 700 КБ');
@@ -1420,7 +1420,7 @@ $('treeExample').onclick=()=>{checkpoint();$('material').value='#4c98a8';$('patt
 // Private text chat: independent from existing board chat.
 const dmDialog=document.createElement('dialog');
 dmDialog.style.cssText='width:min(520px,94vw);max-height:85vh;overflow:auto';
-dmDialog.innerHTML=`<h3>Личные сообщения</h3><select id="dmPeer" style="width:100%"></select><p id="dmStatus" role="status"></p><div id="dmLog" style="height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></div><textarea id="dmText" maxlength="4000" placeholder="Сообщение" style="width:100%"></textarea><button id="dmSend" type="button">Отправить</button> <button id="dmClose" type="button">Закрыть</button>`;
+dmDialog.innerHTML=`<h3>Личные сообщения</h3><select id="dmPeer" style="width:100%"></select><p id="dmStatus" role="status"></p><div id="dmLog" style="height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></div><textarea id="dmText" maxlength="4000" placeholder="Сообщение" style="width:100%"></textarea><input id="dmFile" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"><button id="dmSend" type="button">Отправить</button> <button id="dmClose" type="button">Закрыть</button>`;
 document.body.append(dmDialog);
 const dmButton=document.createElement('button');dmButton.textContent='Личные чаты';$('chatToggle').after(dmButton);
 let dmStop=null,dmRef=null,dmEpoch=0,dmNames=new Map();
@@ -1444,10 +1444,10 @@ $('dmPeer').onchange=async()=>{
  try{await setDoc(ref,{kind:'direct',memberUids:pair,createdBy:me,createdAt:serverTimestamp()});}catch(e){const existing=await getDocFromServer(ref);if(!existing.exists())throw e;}
  }
  if(epoch!==dmEpoch||cloudUser?.uid!==me)return;
- dmRef=ref;dmStop=onSnapshot(query(collection(ref,'messages'),orderBy('createdAt','desc'),limit(100)),snap=>{if(epoch!==dmEpoch)return;const log=$('dmLog');log.replaceChildren();for(const d of [...snap.docs].reverse()){const m=d.data(),p=document.createElement('p');p.textContent=(m.uid===me?'Я':dmNames.get(m.uid)||'Участник')+': '+m.text;log.append(p);}log.scrollTop=log.scrollHeight;$('dmStatus').textContent='Личная переписка';$('dmSend').disabled=false;},e=>{$('dmStatus').textContent=e.message;$('dmSend').disabled=true;});
+ dmRef=ref;dmStop=onSnapshot(query(collection(ref,'messages'),orderBy('createdAt','desc'),limit(100)),snap=>{if(epoch!==dmEpoch)return;const log=$('dmLog');log.replaceChildren();for(const d of [...snap.docs].reverse()){const m=d.data(),p=document.createElement('p');p.textContent=(m.uid===me?'Я':dmNames.get(m.uid)||'Участник')+': '+(m.text||'');log.append(p);if(m.attachment?.id){const a=document.createElement('button');a.type='button';a.textContent='📎 Скачать '+m.attachment.name;a.onclick=async()=>{try{await downloadChatAttachment(m.attachment);}catch(err){$('dmStatus').textContent='Не удалось скачать файл: '+(err.code||err.message);}};log.append(a);}}log.scrollTop=log.scrollHeight;$('dmStatus').textContent='Личная переписка';$('dmSend').disabled=false;},e=>{$('dmStatus').textContent=e.message;$('dmSend').disabled=true;});
  }catch(e){if(epoch===dmEpoch)$('dmStatus').textContent=e.message;}
 };
-$('dmSend').onclick=async()=>{const ref=dmRef,me=cloudUser?.uid,epoch=dmEpoch,text=$('dmText').value.trim();if(!ref||!me||!text)return;$('dmSend').disabled=true;try{await addDoc(collection(ref,'messages'),{uid:me,text,type:'text',createdAt:serverTimestamp()});if(epoch===dmEpoch)$('dmText').value='';}catch(e){if(epoch===dmEpoch)$('dmStatus').textContent=e.message;}finally{if(epoch===dmEpoch)$('dmSend').disabled=false;}};
+$('dmSend').onclick=async()=>{const ref=dmRef,me=cloudUser?.uid,epoch=dmEpoch,text=$('dmText').value.trim(),file=$('dmFile').files?.[0];if(!ref||!me||(!text&&!file))return;$('dmSend').disabled=true;try{let attachment=null;if(file){attachment=await uploadChatAttachment(file,'',ref.id);if(epoch!==dmEpoch||cloudUser?.uid!==me)throw Error('Чат изменился; файл не отправлен');}const batch=writeBatch(db);const messageRef=doc(collection(ref,'messages'));if(attachment){batch.set(doc(db,'chatFiles',attachment.id),{...attachment,uid:me,conversationId:ref.id,created:serverTimestamp()});}batch.set(messageRef,{uid:me,text,attachment:attachment?{id:attachment.id,name:attachment.name,size:attachment.size}:null,type:attachment?'file':'text',createdAt:serverTimestamp()});await batch.commit();if(epoch===dmEpoch){$('dmText').value='';$('dmFile').value='';}}catch(e){if(epoch===dmEpoch)$('dmStatus').textContent='Не удалось отправить: '+(e.code||e.message);}finally{if(epoch===dmEpoch)$('dmSend').disabled=false;}};
 
 </script>
 <script>
@@ -1506,6 +1506,12 @@ window.TRIZ_ACCESS = (() => {
         (folderId ? "inherit" : "custom");
 
       dialog.appendChild(mode);
+
+      const search = document.createElement("input");
+      search.type = "search";
+      search.placeholder = "Найти участника по нику";
+      search.style.cssText = "width:100%;box-sizing:border-box;padding:10px;margin-top:12px";
+      dialog.appendChild(search);
 
       const list = document.createElement("div");
       list.style.margin = "16px 0";
@@ -1569,12 +1575,18 @@ window.TRIZ_ACCESS = (() => {
         entries.push({
           uid,
           checkbox,
-          role
+          role,
+          row,
+          searchText: [member.nickname, member.nick, member.name, member.displayName, uid].filter(Boolean).join(" ").toLowerCase()
         });
 
       });
 
       dialog.appendChild(list);
+      search.oninput = () => {
+        const term = search.value.trim().toLowerCase();
+        entries.forEach(entry => { entry.row.hidden = !!term && !entry.searchText.includes(term); });
+      };
 
       function refresh() {
         list.hidden = mode.value !== "custom";
