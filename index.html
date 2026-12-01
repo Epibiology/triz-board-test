@@ -804,7 +804,7 @@ async function repairMissingFolder(boardId){
 }
 $('name').value=store.getItem('triz-name')||'';
 async function uploadChatAttachment(file, boardId, conversationId=null){
-  if(!cloudUser||!boardId)throw new Error('Войдите и выберите доску');
+  if(!cloudUser||(!boardId&&!conversationId))throw new Error('Войдите и выберите доску или личный чат');
   if(!/\.(png|jpe?g|gif|webp|pdf|docx?|xlsx?|pptx?|txt|zip)$/i.test(file.name))throw new Error('Этот тип файла не поддерживается');
   if(file.size>700*1024||!file.size)throw new Error('Размер файла должен быть от 1 байта до 700 КБ');
   const bytes=new Uint8Array(await file.arrayBuffer());
@@ -1447,7 +1447,12 @@ $('dmPeer').onchange=async()=>{
  dmRef=ref;dmStop=onSnapshot(query(collection(ref,'messages'),orderBy('createdAt','desc'),limit(100)),snap=>{if(epoch!==dmEpoch)return;const log=$('dmLog');log.replaceChildren();for(const d of [...snap.docs].reverse()){const m=d.data(),p=document.createElement('p');p.textContent=(m.uid===me?'Я':dmNames.get(m.uid)||'Участник')+': '+(m.text||'');log.append(p);if(m.attachment?.id){const a=document.createElement('button');a.type='button';a.textContent='📎 Скачать '+m.attachment.name;a.onclick=async()=>{try{await downloadChatAttachment(m.attachment);}catch(err){$('dmStatus').textContent='Не удалось скачать файл: '+(err.code||err.message);}};log.append(a);}}log.scrollTop=log.scrollHeight;$('dmStatus').textContent='Личная переписка';$('dmSend').disabled=false;},e=>{$('dmStatus').textContent=e.message;$('dmSend').disabled=true;});
  }catch(e){if(epoch===dmEpoch)$('dmStatus').textContent=e.message;}
 };
-$('dmSend').onclick=async()=>{const ref=dmRef,me=cloudUser?.uid,epoch=dmEpoch,text=$('dmText').value.trim(),file=$('dmFile').files?.[0];if(!ref||!me||(!text&&!file))return;$('dmSend').disabled=true;try{let attachment=null;if(file){attachment=await uploadChatAttachment(file,'',ref.id);if(epoch!==dmEpoch||cloudUser?.uid!==me)throw Error('Чат изменился; файл не отправлен');}const batch=writeBatch(db);const messageRef=doc(collection(ref,'messages'));if(attachment){batch.set(doc(db,'chatFiles',attachment.id),{...attachment,uid:me,conversationId:ref.id,created:serverTimestamp()});}batch.set(messageRef,{uid:me,text,attachment:attachment?{id:attachment.id,name:attachment.name,size:attachment.size}:null,type:attachment?'file':'text',createdAt:serverTimestamp()});await batch.commit();if(epoch===dmEpoch){$('dmText').value='';$('dmFile').value='';}}catch(e){if(epoch===dmEpoch)$('dmStatus').textContent='Не удалось отправить: '+(e.code||e.message);}finally{if(epoch===dmEpoch)$('dmSend').disabled=false;}};
+$('dmSend').onclick=async()=>{const ref=dmRef,me=cloudUser?.uid,epoch=dmEpoch,text=$('dmText').value.trim(),file=$('dmFile').files?.[0];if(!ref||!me||(!text&&!file))return;$('dmSend').disabled=true;try{let attachment=null;if(file){attachment=await uploadChatAttachment(file,'',ref.id);if(epoch!==dmEpoch||cloudUser?.uid!==me)throw Error('Чат изменился; файл не отправлен');}const batch=writeBatch(db);const messageRef=doc(collection(ref,'messages'));if(attachment){batch.set(doc(db,'chatFiles',attachment.id),{...attachment,uid:me,conversationId:ref.id,created:serverTimestamp()});}batch.set(messageRef,{uid:me,text,attachment:attachment?{id:attachment.id,name:attachment.name,size:attachment.size}:null,type:attachment?'file':'text',createdAt:serverTimestamp()});await batch.commit();
+// Trigger private-chat push only after Firestore confirms the message write.
+notifyWorker('directchat',{messageId:messageRef.id,conversationId:ref.id})
+ .then(result=>{if(!result?.ok)console.warn('3Z direct-chat push was not sent:',result?.error||'unknown error');})
+ .catch(error=>console.warn('3Z direct-chat push failed:',error));
+if(epoch===dmEpoch){$('dmText').value='';$('dmFile').value='';}}catch(e){if(epoch===dmEpoch)$('dmStatus').textContent='Не удалось отправить: '+(e.code||e.message);}finally{if(epoch===dmEpoch)$('dmSend').disabled=false;}};
 
 </script>
 <script>
