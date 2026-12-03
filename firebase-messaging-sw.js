@@ -5,6 +5,7 @@ self.addEventListener("notificationclick", (event) => {
   const data = event.notification.data || {};
   const target = new URL("./", self.location.href);
   if (data.boardId) target.searchParams.set("board", data.boardId);
+  if (data.conversationId) target.searchParams.set("chat", data.conversationId);
 
   event.waitUntil((async () => {
     const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
@@ -40,7 +41,7 @@ messaging.onBackgroundMessage((payload) => {
     body: payload.data?.body || payload.notification?.body || "Новое событие в проекте",
     icon: "./3z-icon.png",
     badge: "./3z-icon.png",
-    tag: "3z-" + (data.type || "event") + "-" + (data.eventId || data.messageId || data.boardId || "general"),
+    tag: "3z-" + (data.type || "event") + "-" + (data.conversationId || data.eventId || data.messageId || data.boardId || "general"),
     renotify: true,
     requireInteraction: true,
     silent: false,
