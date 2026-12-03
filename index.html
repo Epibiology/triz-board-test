@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0d2b30"><link rel="icon" href="./3z-icon-192.png"><link rel="apple-touch-icon" href="./3z-icon-192.png"><title>TRIZ BCI Board v2.2.0</title><style>*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#0d2b30;color:#eafaf8}header,nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px}button,select,input{font:inherit;border:1px solid #2f7c80;border-radius:7px;padding:8px;background:#15434a;color:white}button{cursor:pointer}button.active{background:#14b8a6}#stage{position:relative;flex:1;overflow:hidden}svg{width:100%;height:100%;touch-action:none;display:block}main{display:flex;flex:1;min-height:0}body{height:100dvh;display:flex;flex-direction:column}aside{width:280px;background:#1e2c40;padding:12px;display:flex;flex-direction:column;gap:8px}#messages{flex:1;overflow:auto;overflow-wrap:anywhere}#messages p{padding:9px 10px;border-radius:9px;margin:0 0 9px 0;white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid var(--msg-accent,#8294aa);background:var(--msg-bg,#1b5258);color:#f4f7fb}
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0d2b30"><link rel="icon" href="./3z-icon-192.png"><link rel="apple-touch-icon" href="./3z-icon-192.png"><title>TRIZ BCI Board v2.3.1</title><style>*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#0d2b30;color:#eafaf8}header,nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px}button,select,input{font:inherit;border:1px solid #2f7c80;border-radius:7px;padding:8px;background:#15434a;color:white}button{cursor:pointer}button.active{background:#14b8a6}#stage{position:relative;flex:1;overflow:hidden}svg{width:100%;height:100%;touch-action:none;display:block}main{display:flex;flex:1;min-height:0}body{height:100dvh;display:flex;flex-direction:column}aside{width:280px;background:#1e2c40;padding:12px;display:flex;flex-direction:column;gap:8px}#messages{flex:1;overflow:auto;overflow-wrap:anywhere}#messages p{padding:9px 10px;border-radius:9px;margin:0 0 9px 0;white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid var(--msg-accent,#8294aa);background:var(--msg-bg,#1b5258);color:#f4f7fb}
 #messages p .msg-meta{font-size:12px;opacity:.88;margin-bottom:3px;display:flex;gap:6px;align-items:center}
 #messages p .msg-author{font-weight:700}
 #messages p .msg-body{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -180,17 +180,20 @@ button.active{background:linear-gradient(135deg,#14b8a6,#ff7f98);border-color:#f
 #scene3dDialog[open]{display:flex;flex-direction:column}
 #scene3dBar{display:flex;gap:6px;align-items:center;padding:8px;overflow-x:auto;white-space:nowrap;background:linear-gradient(100deg,#0f3a40,#125056 55%,#5a3346)}
 #scene3dBar>*{flex:0 0 auto}
+#scene3dBar .sep3{width:1px;align-self:stretch;background:#2f7c80;margin:0 4px}
+#scene3dBar input[type=number]{width:70px;margin:0}
+#scene3dBar select{width:auto;margin:0}
 #scene3dBar input[type=color]{width:46px;height:36px;margin:0;padding:3px}
 #scene3dView{flex:1;position:relative;min-height:0}
 #scene3dView canvas{display:block;width:100%;height:100%;touch-action:none}
 #scene3dHint{position:absolute;left:10px;bottom:10px;color:#a9d6d3;font-size:12px;background:#0d2b30cc;padding:6px 9px;border-radius:8px;pointer-events:none}
-</style><header><b class="brand"><img src="./3z-icon-192.png" alt="" width="22" height="22">TRIZ BCI Board · v2.2.0</b><select id="projects" title="Проект"></select><button id="extraOpen">☰ Органайзер</button><button id="folderToggle">📁 Папки</button><button id="notificationToggle" type="button">🔔 Уведомления <span id="notificationCount" style="display:none;background:#ff6f8a;border-radius:10px;padding:1px 6px;font-size:11px">0</span></button><button id="newProject">＋ Доска</button><button id="renameProject">Переименовать</button><button id="deleteProject">Удалить доску</button><span id="status">Локальный режим</span><button id="chatToggle">Чат</button><button id="soundToggle" type="button" title="Звуковые сигналы на этом устройстве">🔕 Звук выключен</button><button id="logout">Выход</button></header><nav id="tools" aria-label="Панель инструментов" title="На телефоне прокручивайте панель инструментов влево и вправо"><button data-tool="select">↖ Выбор</button><button data-tool="pan">✋ Полотно</button><button data-tool="pen">✎ Перо</button><button data-tool="text">Текст</button><button data-tool="node">Блок карты</button><button id="createTable" type="button">▦ Таблица</button><button id="trizGalleryOpen" type="button">▦ Шаблоны ТРИЗ</button><button id="treeRoot">＋ Дерево</button><button id="treeChild">＋ Ветвь</button><button id="treeLayout">Разложить дерево</button><button id="treeExample">Пример ЭЭГ</button><button data-tool="link">Связь</button><button data-tool="rect">□</button><button data-tool="ellipse">○</button><button data-tool="line">╱ Прямая</button><button data-tool="arrow">↗ Стрелка</button><button data-tool="doublearrow">↔ Двойная</button><button data-tool="curve">∿ Кривая</button><button data-tool="elbow">┐ Угловая</button><button data-tool="triangle">△</button><button data-tool="diamond">◇</button><button data-tool="hexagon">⬡</button><button data-tool="star">☆</button><select id="lineStyle" title="Тип линии"><option value="solid">Сплошная</option><option value="dash">Штриховая</option><option value="dot">Пунктирная</option><option value="dashdot">Штрихпунктирная</option></select><button data-tool="erase">Ластик</button><input id="color" type="color" value="#2563eb" title="Цвет"><input id="width" type="number" min="1" max="40" value="3" style="width:60px" title="Толщина"><label title="Размер шрифта">Шрифт <input id="fontSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="image" title="Добавить одно или несколько изображений. Можно также перетащить файлы на доску или вставить из буфера (Ctrl+V)">🖼 Фото</button><input id="file" type="file" accept="image/*" multiple hidden><button id="open3d" type="button" title="Открыть 3D-пространство этой доски">🧊 3D</button><button id="undo">↶</button><button id="redo">↷</button><button id="minus">−</button><button id="plus">+</button><button id="home">100%</button><select id="pattern"><option value="dots">Точки</option><option value="grid">Клетка</option><option value="cube">Кубы</option><option value="hex">Соты</option><option value="tri">Треугольники</option><option value="none">Чистая</option></select><select id="material"><option value="#4c98a8">Бирюзовая</option><option value="#fafafa">Белая доска</option><option value="#292d35">Графит</option><option value="#fff2d5">Бумага</option><option value="#174b80">Чертёж</option><option value="#c7a47b">Крафт</option><option value="#23483c">Меловая</option></select><button id="export">SVG</button><button id="backup">JSON</button><button id="restore">Импорт</button><input id="importFile" type="file" accept=".json" hidden></nav><button id="mobileToolsToggle" type="button" aria-controls="tools" aria-expanded="true">☰ Инструменты</button><main><div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="pat" patternUnits="userSpaceOnUse" width="24" height="24"></pattern></defs><rect id="bg" width="100%" height="100%"/><rect id="grid" width="100%" height="100%" fill="url(#pat)"/><g id="world"></g></svg><div id="inlineEditor"><textarea id="inlineText" placeholder="Введите текст…"></textarea><footer><label>Размер <input id="editorSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="inlineCancel">Отмена</button><button id="inlineOK">Готово</button></footer></div></div><aside id="chat" hidden style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0"><b>Общий чат участников</b><button id="chatClose" type="button" aria-label="Закрыть чат" title="Закрыть чат" style="font-size:24px;line-height:1;min-width:44px;min-height:44px">×</button></div><input id="name" placeholder="Ваше имя"><div style="display:flex;gap:6px;align-items:center;flex-shrink:0"><button id="clearChat" type="button" title="Очистить переписку только на этом устройстве">Очистить у меня</button><label for="chatFile" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid #3f8f92;border-radius:9px;cursor:pointer">📎 Файл</label><input id="chatFile" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none"></div><div id="messages"></div><form id="send"><input id="msg" placeholder="Сообщение" style="width:100%"><button>Отправить</button></form><button id="notify">Разрешить уведомления</button></aside></main><div id="gate"><form id="login"><h2>TRIZ BCI Board</h2><p>Вход участника</p><input id="email" type="email" autocomplete="username" placeholder="Электронная почта" required><input id="password" type="password" autocomplete="current-password" placeholder="Пароль Firebase" required><button>Войти</button><p id="error"></p></form></div><dialog id="scene3dDialog" aria-label="3D-пространство"><div id="scene3dBar"><b>🧊 3D-пространство</b><button data-add3d="box">Куб</button><button data-add3d="sphere">Сфера</button><button data-add3d="cylinder">Цилиндр</button><button data-add3d="cone">Конус</button><button data-add3d="torus">Тор</button><button id="import3d" type="button" title="Модель .glb (до ~300 КБ)">Импорт .glb</button><input id="import3dFile" type="file" accept=".glb,model/gltf-binary" hidden><span style="width:8px"></span><button data-mode3d="translate" class="active">↔ Двигать</button><button data-mode3d="rotate">⟳ Вращать</button><button data-mode3d="scale">⤢ Размер</button><input id="color3d" type="color" value="#2dd4bf" title="Цвет выбранного объекта"><button id="delete3d" type="button">Удалить</button><button id="snapshot3d" type="button" title="Положить снимок вида на 2D-доску">📷 На доску</button><button id="close3d" type="button">✕ Закрыть</button></div><div id="scene3dView"><div id="scene3dHint">Клик выделяет объект · ЛКМ вращает камеру · колесо — масштаб · ПКМ сдвигает</div></div></dialog><dialog id="boardDialog"><form id="dialogForm"><b id="dialogTitle"></b><input id="dialogInput" autocomplete="off"><footer><button type="button" id="dialogCancel">Отмена</button><button type="submit">Готово</button></footer></form></dialog><dialog id="folderDialog" style="max-width:520px;width:calc(100% - 24px);background:#123a40;color:#eafaf8;border:1px solid #2f7c80;border-radius:14px;padding:18px">
+</style><header><b class="brand"><img src="./3z-icon-192.png" alt="" width="22" height="22">TRIZ BCI Board · v2.3.1</b><select id="projects" title="Проект"></select><button id="extraOpen">☰ Органайзер</button><button id="folderToggle">📁 Папки</button><button id="notificationToggle" type="button">🔔 Уведомления <span id="notificationCount" style="display:none;background:#ff6f8a;border-radius:10px;padding:1px 6px;font-size:11px">0</span></button><button id="newProject">＋ Доска</button><button id="renameProject">Переименовать</button><button id="deleteProject">Удалить доску</button><span id="status">Локальный режим</span><button id="chatToggle">Чат</button><button id="soundToggle" type="button" title="Звуковые сигналы на этом устройстве">🔕 Звук выключен</button><button id="logout">Выход</button></header><nav id="tools" aria-label="Панель инструментов" title="На телефоне прокручивайте панель инструментов влево и вправо"><button data-tool="select">↖ Выбор</button><button data-tool="pan">✋ Полотно</button><button data-tool="pen">✎ Перо</button><button data-tool="text">Текст</button><button data-tool="node">Блок карты</button><button id="createTable" type="button">▦ Таблица</button><button id="trizGalleryOpen" type="button">▦ Шаблоны ТРИЗ</button><button id="treeRoot">＋ Дерево</button><button id="treeChild">＋ Ветвь</button><button id="treeLayout">Разложить дерево</button><button id="treeExample">Пример ЭЭГ</button><button data-tool="link">Связь</button><button data-tool="rect">□</button><button data-tool="ellipse">○</button><button data-tool="line">╱ Прямая</button><button data-tool="arrow">↗ Стрелка</button><button data-tool="doublearrow">↔ Двойная</button><button data-tool="curve">∿ Кривая</button><button data-tool="elbow">┐ Угловая</button><button data-tool="triangle">△</button><button data-tool="diamond">◇</button><button data-tool="hexagon">⬡</button><button data-tool="star">☆</button><select id="lineStyle" title="Тип линии"><option value="solid">Сплошная</option><option value="dash">Штриховая</option><option value="dot">Пунктирная</option><option value="dashdot">Штрихпунктирная</option></select><button data-tool="erase">Ластик</button><input id="color" type="color" value="#2563eb" title="Цвет"><input id="width" type="number" min="1" max="40" value="3" style="width:60px" title="Толщина"><label title="Размер шрифта">Шрифт <input id="fontSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="image" title="Добавить одно или несколько изображений. Можно также перетащить файлы на доску или вставить из буфера (Ctrl+V)">🖼 Фото</button><input id="file" type="file" accept="image/*" multiple hidden><button id="open3d" type="button" title="Открыть 3D-пространство этой доски">🧊 3D</button><button id="undo">↶</button><button id="redo">↷</button><button id="minus">−</button><button id="plus">+</button><button id="home">100%</button><select id="pattern"><option value="dots">Точки</option><option value="grid">Клетка</option><option value="cube">Кубы</option><option value="hex">Соты</option><option value="tri">Треугольники</option><option value="none">Чистая</option></select><select id="material"><option value="#4c98a8">Бирюзовая</option><option value="#fafafa">Белая доска</option><option value="#292d35">Графит</option><option value="#fff2d5">Бумага</option><option value="#174b80">Чертёж</option><option value="#c7a47b">Крафт</option><option value="#23483c">Меловая</option></select><button id="export">SVG</button><button id="backup">JSON</button><button id="restore">Импорт</button><input id="importFile" type="file" accept=".json" hidden></nav><button id="mobileToolsToggle" type="button" aria-controls="tools" aria-expanded="true">☰ Инструменты</button><main><div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="pat" patternUnits="userSpaceOnUse" width="24" height="24"></pattern></defs><rect id="bg" width="100%" height="100%"/><rect id="grid" width="100%" height="100%" fill="url(#pat)"/><g id="world"></g></svg><div id="inlineEditor"><textarea id="inlineText" placeholder="Введите текст…"></textarea><footer><label>Размер <input id="editorSize" type="number" min="8" max="200" value="18" style="width:70px"></label><button id="inlineCancel">Отмена</button><button id="inlineOK">Готово</button></footer></div></div><aside id="chat" hidden style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0"><b>Общий чат участников</b><button id="chatClose" type="button" aria-label="Закрыть чат" title="Закрыть чат" style="font-size:24px;line-height:1;min-width:44px;min-height:44px">×</button></div><input id="name" placeholder="Ваше имя"><div style="display:flex;gap:6px;align-items:center;flex-shrink:0"><button id="clearChat" type="button" title="Очистить переписку только на этом устройстве">Очистить у меня</button><label for="chatFile" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid #3f8f92;border-radius:9px;cursor:pointer">📎 Файл</label><input id="chatFile" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none"></div><div id="messages"></div><form id="send"><input id="msg" placeholder="Сообщение" style="width:100%"><button>Отправить</button></form><button id="notify">Разрешить уведомления</button></aside></main><div id="gate"><form id="login"><h2>TRIZ BCI Board</h2><p>Вход участника</p><input id="email" type="email" autocomplete="username" placeholder="Электронная почта" required><input id="password" type="password" autocomplete="current-password" placeholder="Пароль Firebase" required><button>Войти</button><p id="error"></p></form></div><dialog id="scene3dDialog" aria-label="3D-пространство"><div id="scene3dBar"><b>🧊 3D</b><button data-mode3="translate" class="active" title="Выбор и перемещение">↖ Выбор</button><button data-mode3="rotate" title="Вращать выделенное">⟳</button><button data-mode3="scale" title="Размер выделенного">⤢</button><span class="sep3"></span><button id="text3d" type="button" title="Блок с текстом">＋ Блок</button><button id="branch3d" type="button" title="Ветвь майнд-карты от выделенного блока">＋ Ветвь</button><button id="link3d" type="button" title="Соединить два блока">🔗 Связь</button><button id="draw3d" type="button" title="Рисовать пером в 3D">✎ Перо</button><input id="width3d" type="number" min="0.01" max="0.5" step="0.01" value="0.04" title="Толщина пера"><select id="shape3d" title="Добавить фигуру"><option value="">＋ Фигура</option><option value="box">Куб</option><option value="sphere">Сфера</option><option value="cylinder">Цилиндр</option><option value="cone">Конус</option><option value="torus">Тор</option></select><button id="import3d" type="button" title="Своя модель: .glb, .gltf, .obj, .stl до 8 МБ">📦 Модель</button><input id="import3dFile" type="file" accept=".glb,.gltf,.obj,.stl" hidden><input id="color3d" type="color" value="#2dd4bf" title="Цвет: нового пера и выделенного объекта"><button id="delete3d" type="button">Удалить</button><button id="snapshot3d" type="button" title="Положить снимок вида на 2D-доску">📷 На доску</button><button id="share3d" type="button" title="Отправить ссылку на это 3D-пространство по почте">✉ Отправить</button><button id="close3d" type="button">✕</button></div><div id="scene3dView"><div id="scene3dHint">Клик выделяет объект · ЛКМ вращает камеру · колесо — масштаб · ПКМ сдвигает</div></div></dialog><dialog id="boardDialog"><form id="dialogForm"><b id="dialogTitle"></b><input id="dialogInput" autocomplete="off"><footer><button type="button" id="dialogCancel">Отмена</button><button type="submit">Готово</button></footer></form></dialog><dialog id="folderDialog" style="max-width:520px;width:calc(100% - 24px);background:#123a40;color:#eafaf8;border:1px solid #2f7c80;border-radius:14px;padding:18px">
 <form id="folderForm">
 <h3 style="margin-top:0">Папки TRIZ BCI</h3>
-<p style="font-size:13px;color:#a9d6d3">Создание личных и общих папок. Для общей папки укажи UID выбранных участников через запятую.</p>
+<p style="font-size:13px;color:#a9d6d3">Создайте папку и выберите, кто её видит: после нажатия «Создать папку» откроется окно доступа (поиск участников по @нику).</p>
 <input id="folderName" placeholder="Название папки" required maxlength="120" style="width:100%;margin:5px 0">
-<select id="folderType" style="width:100%;margin:5px 0"><option value="personal">Личная папка</option><option value="shared">Общая папка</option></select>
-<input id="folderMembers" placeholder="UID участников через запятую" style="width:100%;margin:5px 0">
+<select id="folderType" hidden style="width:100%;margin:5px 0"><option value="personal">Личная папка</option><option value="shared">Общая папка</option></select>
+<input id="folderMembers" hidden placeholder="UID участников через запятую" style="width:100%;margin:5px 0">
 <select id="folderParent" style="width:100%;margin:5px 0"><option value="">Корневая папка</option></select>
 <div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button type="button" id="folderUp" disabled>← Назад</button><span id="folderPath" style="font-size:13px;color:#a9d6d3">Все папки</span></div>
 <div id="folderList" style="max-height:220px;overflow:auto;margin:10px 0"></div>
@@ -772,20 +775,29 @@ $('stage').addEventListener('dragleave',e=>{if(e.target===$('stage')||!$('stage'
 $('stage').addEventListener('drop',e=>{$('stage').classList.remove('drop-target');const files=e.dataTransfer?.files;if(!files?.length)return;e.preventDefault();addImageFiles(files,point(e))});
 document.addEventListener('paste',e=>{if(e.target?.closest?.('input,textarea,[contenteditable="true"],dialog'))return;const files=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(files.length){e.preventDefault();addImageFiles(files)}});
 
-// ===== 3D-пространство доски (three.js грузится только при открытии) =====
+// ===== 3D-пространство доски v2.3 (three.js грузится только при открытии) =====
+// Объекты сцены: фигуры, текстовые блоки, связи (майнд-карта), штрихи пера, модели.
 (()=>{
-  let T=null,renderer,scene,camera3,orbit,gizmo,loader,raycaster,meshes=new Map(),selected3=null,lastJson='',dragging3=false,frame=0;
+  let T=null,renderer,scene,camera3,orbit,gizmo,loaders,raycaster,meshes=new Map(),links=new Map(),selected3=null,lastJson='',dragging3=false,frame=0;
+  let mode3='select',linkFrom=null,stroke=null;
+  const assetCache=new Map();
   const dlg=$('scene3dDialog'),view=$('scene3dView');
   const sceneObj=()=>data.find(o=>o.type==='scene3d');
   const items=()=>sceneObj()?.items||[];
+  const itemById=id3=>items().find(i=>i.id===id3);
   function ensureSceneObj(){let s=sceneObj();if(!s){s={id:id(),type:'scene3d',items:[]};data.push(s)}return s}
+  function hint(t){$('scene3dHint').textContent=t}
+  const defaultHint='Клик — выделить · двойной клик по блоку — изменить текст · ЛКМ — вращать вид · колесо — масштаб · ПКМ — сдвиг';
   async function loadThree(){
     if(T)return;
-    const [three,{OrbitControls},{TransformControls},{GLTFLoader}]=await Promise.all([
+    const [three,{OrbitControls},{TransformControls},{GLTFLoader},{OBJLoader},{STLLoader},{MeshoptDecoder}]=await Promise.all([
       import('three'),
       import('three/addons/controls/OrbitControls.js'),
       import('three/addons/controls/TransformControls.js'),
-      import('three/addons/loaders/GLTFLoader.js')]);
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/loaders/OBJLoader.js'),
+      import('three/addons/loaders/STLLoader.js'),
+      import('three/addons/libs/meshopt_decoder.module.js')]);
     T=three;
     renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
     renderer.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -798,60 +810,206 @@ document.addEventListener('paste',e=>{if(e.target?.closest?.('input,textarea,[co
     orbit=new OrbitControls(camera3,renderer.domElement);orbit.enableDamping=true;
     gizmo=new TransformControls(camera3,renderer.domElement);
     scene.add(gizmo.getHelper?gizmo.getHelper():gizmo);
-    gizmo.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;dragging3=e.value;if(e.value)checkpoint();else commitSelected()});
-    loader=new GLTFLoader();raycaster=new T.Raycaster();
+    gizmo.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value&&mode3!=='draw';dragging3=e.value;if(e.value)checkpoint();else commitSelected()});
+    loaders={gltf:new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),obj:new OBJLoader(),stl:new STLLoader()};raycaster=new T.Raycaster();
     let down=null;
-    renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
-    renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5||dragging3)return;pick(e)});
+    const el3=renderer.domElement;
+    el3.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(mode3==='draw'&&e.button===0)startStroke(e)});
+    el3.addEventListener('pointermove',e=>{if(stroke)extendStroke(e)});
+    el3.addEventListener('pointerup',e=>{if(stroke){finishStroke();return}if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5||dragging3)return;pick(e)});
+    el3.addEventListener('dblclick',e=>{const id3=hitId(e);const it=id3&&itemById(id3);if(it?.kind==='text')editText(it)});
     new ResizeObserver(resize).observe(view);
   }
   function resize(){if(!renderer)return;const w=view.clientWidth||1,h=view.clientHeight||1;renderer.setSize(w,h,false);camera3.aspect=w/h;camera3.updateProjectionMatrix()}
   function geometry(kind){switch(kind){case 'sphere':return new T.SphereGeometry(.6,40,24);case 'cylinder':return new T.CylinderGeometry(.5,.5,1.2,40);case 'cone':return new T.ConeGeometry(.6,1.2,40);case 'torus':return new T.TorusGeometry(.55,.2,20,60);default:return new T.BoxGeometry(1,1,1)}}
   function b64ToBuffer(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+  function bufferToB64(buf){const bytes=new Uint8Array(buf);let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw)}
+  // ---------- текстовые блоки ----------
+  function textTexture(text,bg){
+    const lines=[];for(const raw of String(text||'').split('\n'))for(const part of raw.match(/.{1,22}(\s|$)|\S+/gu)||[''])lines.push(part.trim());
+    const shown=lines.slice(0,8),fs=44,pad=28,c=document.createElement('canvas'),ctx=c.getContext('2d');
+    ctx.font=`600 ${fs}px system-ui,sans-serif`;
+    const w=Math.max(220,Math.min(1024,Math.max(...shown.map(l=>ctx.measureText(l).width))+pad*2)),h=shown.length*fs*1.25+pad*2;
+    c.width=Math.ceil(w);c.height=Math.ceil(h);
+    ctx.fillStyle=bg||'#ffffff';ctx.strokeStyle='#14b8a6';ctx.lineWidth=6;
+    const r=26;ctx.beginPath();ctx.roundRect?ctx.roundRect(3,3,c.width-6,c.height-6,r):ctx.rect(3,3,c.width-6,c.height-6);ctx.fill();ctx.stroke();
+    const light=parseInt((bg||'#ffffff').slice(1,3),16)+parseInt((bg||'#ffffff').slice(3,5),16)+parseInt((bg||'#ffffff').slice(5,7),16)>380;
+    ctx.fillStyle=light?'#172536':'#ffffff';ctx.font=`600 ${fs}px system-ui,sans-serif`;ctx.textBaseline='top';
+    shown.forEach((l,i)=>ctx.fillText(l,pad,pad+i*fs*1.25));
+    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+    return {tex,aspect:c.width/c.height};
+  }
+  function makeText(it){
+    const {tex,aspect}=textTexture(it.text,it.color);
+    const h=.8,m=new T.Mesh(new T.PlaneGeometry(h*aspect,h),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide}));
+    m.userData.billboard=true;return m;
+  }
+  // ---------- штрихи пера ----------
+  function makeStroke(it){
+    const pts=(it.points||[]).map(p=>new T.Vector3(...p));
+    if(pts.length<2)pts.push(pts[0]?pts[0].clone().add(new T.Vector3(.01,0,0)):new T.Vector3());
+    const curve=new T.CatmullRomCurve3(pts);
+    return new T.Mesh(new T.TubeGeometry(curve,Math.min(400,pts.length*3),it.width||.04,8,false),new T.MeshStandardMaterial({color:it.color||'#ff8fa3',roughness:.5}));
+  }
+  // ---------- модели ----------
+  async function assetBase64(it){
+    if(it.glb)return it.glb;
+    if(it.data)return it.data;
+    if(!it.assetId)throw Error('Модель не найдена');
+    if(assetCache.has(it.assetId))return assetCache.get(it.assetId);
+    const meta=await getDoc(doc(db,'assets3d',it.assetId));if(!meta.exists())throw Error('Файл модели не найден');
+    const parts=[];for(let n=0;n<meta.data().parts;n++){const p=await getDoc(doc(db,'assets3d',it.assetId,'parts',String(n)));parts.push(p.data().data)}
+    const b64=parts.join('');assetCache.set(it.assetId,b64);return b64;
+  }
+  function fitModel(obj){const box=new T.Box3().setFromObject(obj),size=box.getSize(new T.Vector3()).length()||1;obj.scale.multiplyScalar(2/size);box.setFromObject(obj);const c=box.getCenter(new T.Vector3());obj.position.sub(c);obj.position.y+=box.getSize(new T.Vector3()).y/2}
+  function makeModel(it){
+    const holder=new T.Group();
+    (async()=>{
+      const b64=await assetBase64(it),fmt=it.format||'glb';
+      let obj;
+      if(fmt==='glb'||fmt==='gltf'){const src=fmt==='gltf'?new TextDecoder().decode(b64ToBuffer(b64)):b64ToBuffer(b64);obj=(await new Promise((res,rej)=>loaders.gltf.parse(src,'',res,rej))).scene}
+      else if(fmt==='obj'){obj=loaders.obj.parse(new TextDecoder().decode(b64ToBuffer(b64)));obj.traverse(n=>{if(n.isMesh&&!n.material?.map)n.material=new T.MeshStandardMaterial({color:it.color||'#cbd5e1',roughness:.6})})}
+      else if(fmt==='stl'){const g=loaders.stl.parse(b64ToBuffer(b64));g.computeVertexNormals();obj=new T.Mesh(g,new T.MeshStandardMaterial({color:it.color||'#cbd5e1',roughness:.5}))}
+      fitModel(obj);holder.add(obj);
+    })().catch(err=>{console.warn(err);toast('Не удалось открыть 3D-модель «'+(it.name||'')+'»: '+(err.message||err))});
+    return holder;
+  }
   function makeObject(it){
-    if(it.kind==='model'){
-      const holder=new T.Group();
-      loader.parse(b64ToBuffer(it.glb),'',g=>{const box=new T.Box3().setFromObject(g.scene),size=box.getSize(new T.Vector3()).length()||1,k=2/size;g.scene.scale.setScalar(k);box.setFromObject(g.scene);g.scene.position.sub(box.getCenter(new T.Vector3())).y+=box.getSize(new T.Vector3()).y/2;holder.add(g.scene)},err=>{console.warn(err);toast('Не удалось открыть 3D-модель')});
-      return holder;
-    }
+    if(it.kind==='model')return makeModel(it);
+    if(it.kind==='text')return makeText(it);
+    if(it.kind==='stroke')return makeStroke(it);
     return new T.Mesh(geometry(it.kind),new T.MeshStandardMaterial({color:it.color||'#2dd4bf',roughness:.45,metalness:.1}));
   }
   function applyTransform(obj,it){obj.position.fromArray(it.pos||[0,.5,0]);obj.rotation.set(...(it.rot||[0,0,0]));obj.scale.fromArray(it.scale||[1,1,1])}
+  function disposeObj(o){o.traverse(n=>{n.geometry?.dispose?.();const m=n.material;if(m){m.map?.dispose?.();m.dispose?.()}})}
   function rebuild(){
     if(!T)return;
     const json=JSON.stringify(items());if(json===lastJson)return;lastJson=json;
     const keep=selected3;gizmo.detach();
-    for(const [k,m] of meshes){scene.remove(m);m.traverse(n=>{n.geometry?.dispose?.();n.material?.dispose?.()})}meshes.clear();
-    for(const it of items()){const obj=makeObject(it);obj.userData.id=it.id;applyTransform(obj,it);scene.add(obj);meshes.set(it.id,obj)}
+    for(const m of [...meshes.values(),...links.values()]){scene.remove(m);disposeObj(m)}meshes.clear();links.clear();
+    for(const it of items()){
+      if(it.kind==='link'){const l=new T.Mesh(new T.CylinderGeometry(1,1,1,10),new T.MeshStandardMaterial({color:it.color||'#7ff3e0',roughness:.6}));l.userData.link=it;scene.add(l);links.set(it.id,l);continue}
+      const obj=makeObject(it);obj.userData.id=it.id;applyTransform(obj,it);scene.add(obj);meshes.set(it.id,obj);
+    }
     select(keep&&meshes.has(keep)?keep:null);
   }
-  function select(id3){selected3=id3;const m=id3&&meshes.get(id3);if(m){gizmo.attach(m);const it=items().find(i=>i.id===id3);if(it?.color)$('color3d').value=it.color}else gizmo.detach()}
-  function pick(e){const r=renderer.domElement.getBoundingClientRect();const v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(v,camera3);const hit=raycaster.intersectObjects([...meshes.values()],true)[0];let o=hit?.object;while(o&&!o.userData.id)o=o.parent;select(o?.userData.id||null)}
-  function commitSelected(){const m=selected3&&meshes.get(selected3),it=items().find(i=>i.id===selected3);if(!m||!it)return;it.pos=m.position.toArray().map(n=>+n.toFixed(3));it.rot=[m.rotation.x,m.rotation.y,m.rotation.z].map(n=>+n.toFixed(3));it.scale=m.scale.toArray().map(n=>+n.toFixed(3));lastJson=JSON.stringify(items());save()}
-  function addItem(it){checkpoint();const s=ensureSceneObj();const n=s.items.length;s.items.push({id:id(),pos:[(n%5)*1.6-3,.6,Math.floor(n/5)*1.6],rot:[0,0,0],scale:[1,1,1],...it});lastJson='';rebuild();select(s.items[s.items.length-1].id);save()}
-  function loop(){if(!dlg.open)return;frame=requestAnimationFrame(loop);orbit.update();renderer.render(scene,camera3)}
-  async function open(){
-    dlg.showModal();
-    try{await loadThree()}catch(e){console.error(e);toast('Не удалось загрузить 3D-движок. Проверьте интернет.');dlg.close();return}
-    resize();lastJson='';rebuild();cancelAnimationFrame(frame);loop();
+  const _a=()=>new T.Vector3(),UP=()=>new T.Vector3(0,1,0);
+  function updateLinks(){for(const l of links.values()){const it=l.userData.link,a=meshes.get(it.from),b=meshes.get(it.to);if(!a||!b){l.visible=false;continue}l.visible=true;const pa=a.getWorldPosition(_a()),pb=b.getWorldPosition(_a()),d=pb.clone().sub(pa),len=d.length()||.001;l.position.copy(pa).add(pb).multiplyScalar(.5);l.quaternion.setFromUnitVectors(UP(),d.normalize());l.scale.set(.035,len,.035)}}
+  function select(id3){selected3=id3;const m=id3&&meshes.get(id3),it=id3&&itemById(id3);if(m&&mode3==='select'){gizmo.attach(m);if(it?.color)$('color3d').value=it.color}else gizmo.detach()}
+  function ndc(e){const r=renderer.domElement.getBoundingClientRect();return new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)}
+  function hitId(e){raycaster.setFromCamera(ndc(e),camera3);const hit=raycaster.intersectObjects([...meshes.values()],true)[0];let o=hit?.object;while(o&&!o.userData.id)o=o.parent;return o?.userData.id||null}
+  function pick(e){
+    const id3=hitId(e);
+    if(mode3==='link'){
+      if(!id3){linkFrom=null;hint('Связь: выберите первый блок');return}
+      if(!linkFrom){linkFrom=id3;select(id3);hint('Связь: теперь выберите второй блок');return}
+      if(linkFrom!==id3){addItem({kind:'link',from:linkFrom,to:id3,color:'#7ff3e0'},false);}
+      linkFrom=null;hint('Связь создана. Выберите следующий первый блок или нажмите «↖ Выбор»');return;
+    }
+    select(id3);
   }
-  window.on3dBoardChange=()=>{if(dlg.open&&T&&!dragging3)rebuild()};
+  function commitSelected(){const m=selected3&&meshes.get(selected3),it=itemById(selected3);if(!m||!it)return;it.pos=m.position.toArray().map(n=>+n.toFixed(3));it.rot=[m.rotation.x,m.rotation.y,m.rotation.z].map(n=>+n.toFixed(3));it.scale=m.scale.toArray().map(n=>+n.toFixed(3));lastJson=JSON.stringify(items());save()}
+  function placeNear(n,y=.6){return n===0?[0,y,0]:[((n-1)%5)*2.2-4.4,y,3+Math.floor((n-1)/5)*2.2]}
+  function addItem(it,selectIt=true){checkpoint();const s=ensureSceneObj();const n=s.items.filter(i=>!['link','text','stroke'].includes(i.kind)).length;const item={id:id(),pos:placeNear(n,it.kind==='model'?0:.6),rot:[0,0,0],scale:[1,1,1],...it};s.items.push(item);lastJson='';rebuild();if(selectIt)select(item.id);save();return item}
+  // ---------- майнд-карта ----------
+  async function editText(it){const t=await ask('Текст блока',it.text||'');if(t==null)return;checkpoint();it.text=String(t).slice(0,400);lastJson='';rebuild();save()}
+  async function addTextBlock(){const t=await ask('Текст блока','Идея');if(!t?.trim())return;const center=orbit.target.clone();const n=items().filter(i=>i.kind==='text').length;addItem({kind:'text',text:t.trim().slice(0,400),color:'#ffffff',pos:[+(center.x+(n%4)*.4).toFixed(2),+(center.y+1.2).toFixed(2),+(center.z).toFixed(2)]})}
+  async function addBranch(){
+    const parent=itemById(selected3);
+    if(!parent||parent.kind==='link'){toast('Сначала выберите блок, от которого пойдёт ветвь');return}
+    const t=await ask('Текст ветви','Новая ветвь');if(!t?.trim())return;
+    const kids=items().filter(i=>i.kind==='link'&&i.from===parent.id).length;
+    const p=parent.pos||[0,0,0],ang=kids*1.25,r=3;
+    checkpoint();const s=ensureSceneObj();
+    const child={id:id(),kind:'text',text:t.trim().slice(0,400),color:['#d9f99d','#fde68a','#fbcfe8','#bae6fd','#ddd6fe'][kids%5],pos:[+(p[0]+r*Math.cos(ang)).toFixed(2),+(p[1]+(kids%2?.6:-.6)).toFixed(2),+(p[2]+r*Math.sin(ang)).toFixed(2)],rot:[0,0,0],scale:[1,1,1]};
+    s.items.push(child,{id:id(),kind:'link',from:parent.id,to:child.id,color:'#7ff3e0'});lastJson='';rebuild();select(parent.id);save();
+  }
+  // ---------- рисование ----------
+  let drawPlane=null;
+  function startStroke(e){
+    const dir=new T.Vector3();camera3.getWorldDirection(dir);
+    const anchor=selected3&&meshes.get(selected3)?meshes.get(selected3).getWorldPosition(new T.Vector3()):orbit.target.clone();
+    drawPlane=new T.Plane().setFromNormalAndCoplanarPoint(dir.negate(),anchor);
+    stroke={points:[],mesh:null};extendStroke(e);
+  }
+  function extendStroke(e){
+    raycaster.setFromCamera(ndc(e),camera3);const p=new T.Vector3();if(!raycaster.ray.intersectPlane(drawPlane,p))return;
+    const last=stroke.points[stroke.points.length-1];if(last&&last.distanceTo(p)<.04)return;
+    stroke.points.push(p);
+    if(stroke.points.length>1){if(stroke.mesh){scene.remove(stroke.mesh);disposeObj(stroke.mesh)}stroke.mesh=new T.Line(new T.BufferGeometry().setFromPoints(stroke.points),new T.LineBasicMaterial({color:$('color3d').value}));scene.add(stroke.mesh)}
+  }
+  function finishStroke(){
+    const s=stroke;stroke=null;if(s.mesh){scene.remove(s.mesh);disposeObj(s.mesh)}
+    if(s.points.length<2)return;
+    let pts=s.points;if(pts.length>300){const k=Math.ceil(pts.length/300);pts=pts.filter((_,i)=>i%k===0||i===pts.length-1)}
+    const origin=pts[0].clone();
+    addItem({kind:'stroke',color:$('color3d').value,width:+$('width3d').value||.04,pos:origin.toArray().map(n=>+n.toFixed(3)),points:pts.map(p=>p.clone().sub(origin).toArray().map(n=>+n.toFixed(3)))},false);
+  }
+  function setMode3(m){
+    mode3=m;linkFrom=null;orbit&&(orbit.enabled=m!=='draw');
+    dlg.querySelectorAll('[data-mode3]').forEach(x=>x.classList.toggle('active',x.dataset.mode3===m||(m==='select'&&x.dataset.mode3===gizmo?.mode)));
+    $('draw3d').classList.toggle('active',m==='draw');$('link3d').classList.toggle('active',m==='link');
+    hint(m==='draw'?'Рисование: ведите пальцем или мышью. Штрих ложится на плоскость, обращённую к вам (через выделенный объект). Вращать вид — снова «↖ Выбор».':m==='link'?'Связь: выберите первый блок, затем второй':defaultHint);
+    if(m!=='select')gizmo?.detach();
+  }
+  function loop(){if(!dlg.open)return;frame=requestAnimationFrame(loop);orbit.update();for(const m of meshes.values())if(m.userData.billboard)m.quaternion.copy(camera3.quaternion);updateLinks();renderer.render(scene,camera3)}
+  async function open(){
+    dlg.showModal();hint('Загрузка 3D…');
+    try{await loadThree()}catch(e){console.error(e);toast('Не удалось загрузить 3D-движок. Проверьте интернет.');dlg.close();return}
+    resize();lastJson='';rebuild();setMode3('select');cancelAnimationFrame(frame);loop();
+  }
+  window.on3dBoardChange=()=>{if(dlg.open&&T&&!dragging3&&!stroke)rebuild()};
   $('open3d').onclick=open;
   $('close3d').onclick=()=>dlg.close();
-  dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);gizmo?.detach();selected3=null});
-  dlg.querySelectorAll('[data-add3d]').forEach(b=>b.onclick=()=>addItem({kind:b.dataset.add3d,color:$('color3d').value}));
-  dlg.querySelectorAll('[data-mode3d]').forEach(b=>b.onclick=()=>{gizmo?.setMode(b.dataset.mode3d);dlg.querySelectorAll('[data-mode3d]').forEach(x=>x.classList.toggle('active',x===b))});
-  $('color3d').oninput=()=>{const it=items().find(i=>i.id===selected3),m=selected3&&meshes.get(selected3);if(!it||it.kind==='model')return;it.color=$('color3d').value;m?.material?.color?.set(it.color)};
-  $('color3d').onchange=()=>{if(selected3){lastJson=JSON.stringify(items());save()}};
-  $('delete3d').onclick=()=>{const s=sceneObj();if(!s||!selected3)return;checkpoint();s.items=s.items.filter(i=>i.id!==selected3);selected3=null;lastJson='';rebuild();save()};
+  dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);gizmo?.detach();selected3=null;stroke=null});
+  $('shape3d').onchange=()=>{const k=$('shape3d').value;$('shape3d').value='';if(k)addItem({kind:k,color:$('color3d').value})};
+  $('text3d').onclick=addTextBlock;
+  $('branch3d').onclick=addBranch;
+  $('link3d').onclick=()=>setMode3(mode3==='link'?'select':'link');
+  $('draw3d').onclick=()=>setMode3(mode3==='draw'?'select':'draw');
+  dlg.querySelectorAll('[data-mode3]').forEach(b=>b.onclick=()=>{gizmo?.setMode(b.dataset.mode3);setMode3('select');if(selected3)select(selected3)});
+  $('color3d').oninput=()=>{const it=itemById(selected3);if(!it||(it.kind==='model'&&!['obj','stl'].includes(it.format)))return;it.color=$('color3d').value;lastJson='';rebuild()};
+  $('color3d').onchange=()=>{if(selected3)save()};
+  $('delete3d').onclick=()=>{const s=sceneObj();if(!s||!selected3)return;checkpoint();const gone=selected3;s.items=s.items.filter(i=>i.id!==gone&&i.from!==gone&&i.to!==gone);selected3=null;lastJson='';rebuild();save()};
+  // ---------- импорт моделей ----------
+  const INLINE_LIMIT=250*1024,ASSET_LIMIT=8*1024*1024,PART=700000;
   $('import3d').onclick=()=>$('import3dFile').click();
-  $('import3dFile').onchange=async()=>{const f=$('import3dFile').files?.[0];$('import3dFile').value='';if(!f)return;
-    if(f.size>300*1024){toast('Модель больше 300 КБ не поместится в доску. Сожмите её (например, gltf.report) и попробуйте снова.');return}
-    const bytes=new Uint8Array(await f.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
-    const glb=btoa(raw);if(JSON.stringify(data).length+glb.length>750000){toast('Недостаточно места на доске для этой модели');return}
-    addItem({kind:'model',name:f.name.slice(0,120),glb})};
+  $('import3dFile').onchange=()=>{const f=$('import3dFile').files?.[0];$('import3dFile').value='';if(f)importModelFile(f)};
+  async function importModelFile(f){
+    const fmt=(f.name.match(/\.(glb|gltf|obj|stl)$/i)?.[1]||'').toLowerCase();
+    if(!fmt)return toast('Поддерживаются модели .glb, .gltf (со встроенными текстурами), .obj и .stl');
+    if(f.size>ASSET_LIMIT)return toast('Модель больше 8 МБ. Сожмите её, например на gltf.report, и попробуйте снова.');
+    const b64=bufferToB64(await f.arrayBuffer());
+    const base={kind:'model',name:f.name.slice(0,120),format:fmt,color:'#cbd5e1'};
+    if(f.size<=INLINE_LIMIT&&JSON.stringify(data).length+b64.length<700000){addItem({...base,data:b64});return}
+    if(!cloudUser)return toast('Крупные модели хранятся в облаке: сначала войдите в аккаунт');
+    hint('Загрузка модели в облако… 0%');
+    try{
+      const assetId=crypto.randomUUID(),parts=Math.ceil(b64.length/PART);
+      for(let n=0;n<parts;n++){await setDoc(doc(db,'assets3d',assetId,'parts',String(n)),{uid:cloudUser.uid,data:b64.slice(n*PART,(n+1)*PART)});hint(`Загрузка модели в облако… ${Math.round((n+1)/parts*100)}%`)}
+      await setDoc(doc(db,'assets3d',assetId),{uid:cloudUser.uid,name:base.name,format:fmt,size:f.size,parts,created:serverTimestamp()});
+      assetCache.set(assetId,b64);addItem({...base,assetId});hint(defaultHint);
+    }catch(e){console.error(e);hint(defaultHint);toast('Не удалось сохранить модель: '+(e.code||e.message)+'. Проверьте, что установлены правила Firestore v2.3.')}
+  }
+  // ---------- поделиться: ссылка на 3D-пространство доски ----------
+  function shareLink(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('board',active);u.searchParams.set('open3d','1');return u.toString()}
+  $('share3d').onclick=async()=>{
+    const link=shareLink(),name=(projects.find(p=>p.id===active)||{}).name||'доска';
+    try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована. Получатель должен быть участником команды с доступом к доске.')}catch{}
+    const body=`Открой 3D-пространство доски «${name}» в TRIZ BCI:\n${link}\n\nСсылка работает для участников команды с доступом к этой доске.`;
+    location.href='mailto:?subject='+encodeURIComponent('3D: '+name)+'&body='+encodeURIComponent(body);
+  };
+  // Ссылка ?open3d=1 (вместе с ?board=...) открывает 3D-пространство после входа.
+  const wantOpen3d=new URL(location.href).searchParams.get('open3d')==='1';
+  if(wantOpen3d)onAuthStateChanged(auth,user=>{if(!user)return;const t0=Date.now();const tryOpen=()=>{if(cloudUser&&projects.some(p=>p.id===active)&&!new URL(location.href).searchParams.get('board')){const u=new URL(location.href);u.searchParams.delete('open3d');historyReplace(u);open();}else if(Date.now()-t0<15000)setTimeout(tryOpen,500)};setTimeout(tryOpen,800)});
+  // Установленное приложение (ПК, Chrome/Edge): двойной клик по .glb/.gltf/.obj/.stl открывает модель в 3D.
+  if('launchQueue' in window)launchQueue.setConsumer(async params=>{
+    const handle=params.files?.[0];if(!handle)return;const f=await handle.getFile();
+    const t0=Date.now();const wait=()=>new Promise(r=>{const tick=()=>{if(cloudUser&&projects.some(p=>p.id===active)||Date.now()-t0>20000)r();else setTimeout(tick,500)};tick()});
+    await wait();if(!cloudUser)return toast('Войдите, чтобы открыть модель');await open();await importModelFile(f);
+  });
   $('snapshot3d').onclick=()=>{if(!renderer)return;gizmo.detach();renderer.render(scene,camera3);const url=renderer.domElement.toDataURL('image/png');dlg.close();window.addImageDataUrlToBoard?.(url)};
-  addEventListener('keydown',e=>{if(!dlg.open||e.target.closest('input'))return;if(e.key==='Delete'||e.key==='Backspace')$('delete3d').click()});
+  addEventListener('keydown',e=>{if(!dlg.open||e.target.closest('input,textarea,select')||$('boardDialog').open)return;if(e.key==='Delete'||e.key==='Backspace')$('delete3d').click()});
 })();
 function download(s,type,name){let u=URL.createObjectURL(new Blob([s],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}$('export').onclick=()=>{let b=world.getBBox(),c=world.cloneNode(true);c.removeAttribute('transform');download(`<svg xmlns="${ns}" viewBox="${b.x-20} ${b.y-20} ${Math.max(40,b.width+40)} ${Math.max(40,b.height+40)}">${new XMLSerializer().serializeToString(c)}</svg>`,'image/svg+xml','board.svg')};$('backup').onclick=()=>download(JSON.stringify({data,cam,pattern:$('pattern').value,material:$('material').value}),'application/json','board.json');$('restore').onclick=()=>$('importFile').click();$('importFile').onchange=async()=>{try{let s=JSON.parse(await $('importFile').files[0].text());if(!Array.isArray(s.data))throw 0;checkpoint();data=s.data;cam=s.cam||cam;$('pattern').value=s.pattern||'dots';$('material').value=s.material||'#fafafa';render();save()}catch{toast('Неверный файл')}};document.addEventListener('keydown',e=>{if(editing||$('boardDialog').open||['INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'&&selected){checkpoint();data=data.filter(o=>o.id!==selected&&o.from!==selected&&o.to!==selected);selected=null;render();save()}});$('login').onsubmit=async e=>{
   e.preventDefault();
