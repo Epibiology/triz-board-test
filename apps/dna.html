@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ДНК — симулятор генетики</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px system-ui,sans-serif;background:#0d2b30;color:#eafaf8;display:flex;flex-direction:column}
+header{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px;background:linear-gradient(100deg,#0f3a40,#125056 55%,#5a3346)}
+header b{margin-right:6px}
+button,select,input{font:inherit;border:1px solid #2f7c80;border-radius:7px;padding:6px 9px;background:#15434a;color:#fff}
+button{cursor:pointer}
+button.active{background:#14b8a6;border-color:#14b8a6}
+main{flex:1;display:flex;min-height:0}
+#view{flex:1 1 55%;position:relative;min-width:0}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#side{flex:1 1 45%;overflow:auto;padding:12px;border-left:1px solid #2f7c80;min-width:0}
+#hud{position:absolute;left:8px;bottom:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:#a9d6d3}
+#hud input[type=range]{width:110px;accent-color:#ff7f98;padding:0}
+#info{position:absolute;left:8px;top:8px;max-width:70%;background:#0f3338ee;border:1px solid #2f7c80;border-radius:10px;padding:8px 10px;font-size:13px}
+#info:empty{display:none}
+.seq{font:600 15px ui-monospace,Consolas,monospace;letter-spacing:1px;word-break:break-all;line-height:1.7}
+.b{padding:1px 2px;border-radius:3px;color:#0b1f24}
+.A{background:#ff7f98}.T{background:#fbbf24}.G{background:#2dd4bf}.C{background:#a78bfa}.U{background:#fde047}
+.mut{outline:2px solid #fff;outline-offset:1px}
+.card{background:#123a40;border-radius:12px;padding:10px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:15px}
+.muted{color:#a9d6d3;font-size:12px}
+.aa{display:inline-block;margin:2px;padding:3px 6px;border-radius:6px;background:#1c5960;font:600 12px system-ui}
+.aa.stop{background:#7f1d1d}.aa.start{background:#166534}.aa.diff{outline:2px solid #ff7f98}
+table{border-collapse:collapse;margin-top:6px}
+td,th{border:1px solid #2f7c80;padding:6px 8px;text-align:center}
+th{background:#15434a}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.bar{height:14px;border-radius:7px;background:#0b2226;overflow:hidden;margin:3px 0}
+.bar>div{height:100%;background:linear-gradient(90deg,#14b8a6,#7ff3e0)}
+@media (max-width:760px){main{flex-direction:column}#view{flex:0 0 46vh}#side{border-left:0;border-top:1px solid #2f7c80}}
+</style>
+</head>
+<body>
+<header>
+  <b>🧬 ДНК</b>
+  <button data-tab="dna" class="active">Двойная спираль</button>
+  <button data-tab="expr">Транскрипция и трансляция</button>
+  <button data-tab="mut">Мутации</button>
+  <button data-tab="cross">Скрещивание</button>
+</header>
+<main>
+  <div id="view">
+    <canvas id="cv"></canvas>
+    <div id="info"></div>
+    <div id="hud">
+      <button id="pause" type="button" title="Пауза">⏸ Пауза</button>
+      <label>Скорость <input id="speed" type="range" min="0" max="3" step="0.1" value="1"></label>
+      <label>Масштаб <input id="zoom" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+      <label><input id="vertical" type="checkbox"> Вертикально</label>
+      <span>Тяните мышью или пальцем, чтобы повернуть · клик по паре оснований — подсказка</span>
+    </div>
+  </div>
+  <div id="side"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const COLORS={A:'#ff7f98',T:'#fbbf24',G:'#2dd4bf',C:'#a78bfa',U:'#fde047'};
+const PAIR={A:'T',T:'A',G:'C',C:'G'};
+const NAMES={A:'Аденин (пурин)',T:'Тимин (пиримидин)',G:'Гуанин (пурин)',C:'Цитозин (пиримидин)'};
+const BONDS={A:2,T:2,G:3,C:3};
+// Генетический код (мРНК-кодон → аминокислота)
+const AA={F:'Фен',L:'Лей',I:'Иле',M:'Мет',V:'Вал',S:'Сер',P:'Про',T:'Тре',A:'Ала',Y:'Тир',H:'Гис',Q:'Глн',N:'Асн',K:'Лиз',D:'Асп',E:'Глу',C:'Цис',W:'Трп',R:'Арг',G:'Гли','*':'СТОП'};
+const CODE={};
+(()=>{const b='UCAG',aa='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';let i=0;
+ for(const x of b)for(const y of b)for(const z of b)CODE[x+y+z]=aa[i++];})();
+
+let seq='ATGGCTAGCAAGGAGTTCGGTACCTGGCATTAA';
+let original=seq, mutated=new Set();
+let angle=0, tilt=0.35, paused=false, hover=-1, picked=-1, scroll=0;
+const cv=$('cv'), ctx=cv.getContext('2d');
+
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);
+
+// ---------- 3D-спираль на canvas ----------
+let pts=[];
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight; if(!W)return;
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#123f45');g.addColorStop(1,'#071a1e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const vertical=$('vertical').checked, n=seq.length, zoom=+$('zoom').value;
+  const len=(vertical?H:W)*0.86, step=Math.min(34,len/Math.max(n,1))*zoom, R=Math.min((vertical?W:H)*0.3,110)*zoom;
+  const turn=Math.PI*2/10.5; // 10,5 пар оснований на виток
+  const items=[];
+  const P=(f,s)=>{const t=(f-(n-1)/2)*step+scroll,a=f*turn+angle+(s?Math.PI*0.78:0);
+    const x3=Math.cos(a)*R,z3=Math.sin(a)*R,y3=z3*Math.sin(tilt),z=z3*Math.cos(tilt),k=600/(600-z);
+    return {px:vertical?W/2+x3*k:W/2+t*k,py:vertical?H/2+t*k+y3*k:H/2+x3*k*0.9+y3*k,z,k}};
+  pts=[];
+  for(let i=0;i<n;i++)for(const s of [0,1])pts.push({i,s,...P(i,s)});
+  // связи-перекладины
+  for(let i=0;i<n;i++){const a=pts[i*2],b=pts[i*2+1];items.push({z:(a.z+b.z)/2,draw:()=>rung(i,a,b)})}
+  // сахарофосфатный остов — гладкая линия (по 6 точек между парами)
+  const SUB=6;
+  for(let s=0;s<2;s++){let prev=P(-0.4,s);for(let f=-0.4+1/SUB;f<=n-0.6+1e-6;f+=1/SUB){const cur=P(f,s),a=prev;items.push({z:(a.z+cur.z)/2-1,draw:()=>{ctx.strokeStyle=shade(s?'#5eead4':'#93c5fd',(a.z+cur.z)/2,R);ctx.lineWidth=7*a.k*zoom*.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(cur.px,cur.py);ctx.stroke()}});prev=cur}}
+  for(const p of pts)items.push({z:p.z+.5,draw:()=>{ctx.fillStyle=shade(p.s?'#5eead4':'#93c5fd',p.z,R);ctx.beginPath();ctx.arc(p.px,p.py,5*p.k*zoom,0,Math.PI*2);ctx.fill()}});
+  items.sort((a,b)=>a.z-b.z).forEach(o=>o.draw());
+  // подписи концов
+  ctx.fillStyle='#a9d6d3';ctx.font='12px system-ui';
+  if(pts.length){const f=pts[0],l=pts[pts.length-2];ctx.fillText("5′",f.px-14,f.py-10);ctx.fillText("3′",l.px+8,l.py-10)}
+}
+function rung(i,a,b){
+  const base=seq[i],pair=PAIR[base],mx=(a.px+b.px)/2,my=(a.py+b.py)/2,R=60;
+  const w=(i===hover||i===picked)?7:4.5;
+  ctx.lineCap='butt';ctx.lineWidth=w*a.k;
+  ctx.strokeStyle=shade(COLORS[base],a.z,R);ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(mx,my);ctx.stroke();
+  ctx.strokeStyle=shade(COLORS[pair],b.z,R);ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(b.px,b.py);ctx.stroke();
+  if(mutated.has(i)){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mx,my,9,0,Math.PI*2);ctx.stroke()}
+  if(i===picked||i===hover){ctx.fillStyle='#fff';ctx.font='600 12px system-ui';ctx.fillText(base+'–'+pair,mx+8,my-8)}
+}
+function shade(hex,z,R){const k=Math.max(.35,Math.min(1,.68+z/(R*3)));const n=parseInt(hex.slice(1),16);return `rgb(${(n>>16)*k|0},${(n>>8&255)*k|0},${(n&255)*k|0})`}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)angle+=dt*+$('speed').value;draw();requestAnimationFrame(loop)}
+
+// поворот мышью/пальцем, выбор пары
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,a:angle,t:tilt,s:scroll,moved:false};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+    if(e.shiftKey)scroll=drag.s+($('vertical').checked?dy:dx);else{angle=drag.a+dx*0.01;tilt=Math.max(-1.2,Math.min(1.2,drag.t+dy*0.005))}return}
+  hover=nearest(e);
+});
+cv.addEventListener('pointerup',e=>{cv.style.cursor='grab';if(drag&&!drag.moved){picked=nearest(e);showInfo(picked)}drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();scroll-=e.deltaY*0.5},{passive:false});
+function nearest(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=18*18;
+  for(let i=0;i<seq.length;i++){const a=pts[i*2],b=pts[i*2+1];if(!a)continue;const mx=(a.px+b.px)/2,my=(a.py+b.py)/2,d=(mx-x)**2+(my-y)**2;if(d<bd){bd=d;best=i}}return best}
+function showInfo(i){
+  const box=$('info');if(i<0){box.textContent='';return}
+  const b=seq[i],p=PAIR[b],codonStart=i-i%3,codon=seq.slice(codonStart,codonStart+3).replace(/T/g,'U');
+  box.innerHTML=`<b>Пара №${i+1}: ${b}–${p}</b><br>${NAMES[b]} ↔ ${NAMES[p]}<br>Водородных связей: ${BONDS[b]}`+
+    (codon.length===3?`<br>Кодон мРНК: <b>${codon}</b> → ${AA[CODE[codon]]}`:'')+(mutated.has(i)?'<br>⚠ Здесь мутация':'');
+}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Вращать':'⏸ Пауза'};
+
+// ---------- вспомогательные функции генетики ----------
+const comp=s=>[...s].map(c=>PAIR[c]).join('');
+const toRNA=s=>s.replace(/T/g,'U');
+function translate(rna,fromStart=true){
+  let i=fromStart?rna.indexOf('AUG'):0;const out=[];if(i<0)return{start:-1,aa:[]};
+  for(;i+3<=rna.length;i+=3){const c=rna.slice(i,i+3),a=CODE[c];out.push({c,a});if(a==='*')break}
+  return{start:fromStart?rna.indexOf('AUG'):0,aa:out};
+}
+const colorSeq=(s,marks=new Set())=>[...s].map((c,i)=>`<span class="b ${c}${marks.has(i)?' mut':''}">${c}</span>`).join('');
+const aaHtml=(list,ref)=>list.map((x,i)=>`<span class="aa${x.a==='*'?' stop':''}${x.c==='AUG'&&i===0?' start':''}${ref&&ref[i]&&ref[i].a!==x.a?' diff':''}" title="${x.c}">${AA[x.a]}</span>`).join('');
+const clean=s=>s.toUpperCase().replace(/[^ATGC]/g,'').slice(0,120);
+function randomGene(){const body=Array.from({length:8+Math.floor(Math.random()*6)},()=>{let c;do{c=['A','T','G','C'].map(()=>'ATGC'[Math.random()*4|0]).slice(0,3).join('')}while(['TAA','TAG','TGA'].includes(c));return c}).join('');return 'ATG'+body+['TAA','TAG','TGA'][Math.random()*3|0]}
+function setSeq(s){seq=s;original=s;mutated=new Set();picked=-1;showInfo(-1);render()}
+
+// ---------- вкладки ----------
+let tab='dna';
+document.querySelectorAll('header [data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('header [data-tab]').forEach(x=>x.classList.toggle('active',x===b));render()});
+function render(){const s=$('side');s.innerHTML='';({dna:tabDNA,expr:tabExpr,mut:tabMut,cross:tabCross})[tab](s)}
+
+function tabDNA(s){
+  const gc=[...seq].filter(c=>c==='G'||c==='C').length, n=seq.length;
+  s.innerHTML=`<div class="card"><h3>Последовательность (смысловая нить 5′→3′)</h3>
+    <textarea id="seqIn" style="width:100%;min-height:60px;font:14px ui-monospace,monospace;background:#0f3136;color:#eafaf8;border:1px solid #2f7c80;border-radius:8px;padding:6px">${seq}</textarea>
+    <div class="row"><button id="apply">Применить</button><button id="rnd">🎲 Случайный ген</button><span class="muted">Буквы A, T, G, C · до 120 нуклеотидов</span></div></div>
+  <div class="card"><h3>Двойная цепь</h3>
+    <div class="muted">5′ </div><div class="seq">${colorSeq(seq,mutated)}</div>
+    <div class="muted">3′ (комплементарная нить)</div><div class="seq">${colorSeq(comp(seq))}</div></div>
+  <div class="card"><h3>Состав</h3>
+    ${['A','T','G','C'].map(b=>{const k=[...seq].filter(c=>c===b).length;return `<div class="row" style="margin:2px 0"><span class="b ${b}" style="width:22px;text-align:center">${b}</span><div class="bar" style="flex:1"><div style="width:${n?k/n*100:0}%;background:${COLORS[b]}"></div></div><span>${k}</span></div>`}).join('')}
+    <div>GC-состав: <b>${n?(gc/n*100).toFixed(1):0}%</b> · пар оснований: <b>${n}</b> · витков: <b>${(n/10.5).toFixed(1)}</b></div>
+    <div class="muted">Правило Чаргаффа: A = T и G = C. Пара G–C держится тремя водородными связями, A–T — двумя, поэтому ДНК с большим GC-составом плавится при более высокой температуре.</div></div>`;
+  $('apply').onclick=()=>{const v=clean($('seqIn').value);if(v.length<3){$('seqIn').style.borderColor='#ff7f98';return}setSeq(v)};
+  $('rnd').onclick=()=>setSeq(randomGene());
+}
+
+let exprStep=0,exprTimer=null;
+function tabExpr(s){
+  const rna=toRNA(seq),tr=translate(rna);
+  s.innerHTML=`<div class="card"><h3>1. Транскрипция: ДНК → мРНК</h3>
+    <div class="muted">Матричная нить (3′→5′)</div><div class="seq">${colorSeq(comp(seq))}</div>
+    <div class="muted">мРНК (5′→3′): T заменяется на U</div><div class="seq" id="rnaOut"></div>
+    <div class="row"><button id="play">▶ Показать по шагам</button><button id="all">Сразу всё</button></div></div>
+  <div class="card"><h3>2. Трансляция: мРНК → белок</h3>
+    <div class="muted">Рибосома ищет старт-кодон AUG и читает по три нуклеотида до стоп-кодона.</div>
+    <div class="seq" id="codons"></div><div id="protein" style="margin-top:6px"></div></div>
+  <div class="card muted">Наведите курсор на аминокислоту, чтобы увидеть её кодон. Зелёная — старт (метионин), красная — стоп.</div>`;
+  const show=k=>{
+    $('rnaOut').innerHTML=colorSeq(rna.slice(0,k));
+    if(tr.start<0){$('codons').textContent='Старт-кодон AUG не найден — белок не синтезируется.';$('protein').innerHTML='';return}
+    const done=Math.max(0,Math.floor((k-tr.start)/3));
+    $('codons').innerHTML=tr.aa.slice(0,done).map(x=>`<span style="margin-right:6px">${colorSeq(x.c)}</span>`).join('');
+    $('protein').innerHTML=aaHtml(tr.aa.slice(0,done))+(done>=tr.aa.length&&tr.aa.length?`<div class="muted" style="margin-top:6px">Белок из ${tr.aa.filter(x=>x.a!=='*').length} аминокислот${tr.aa.at(-1).a==='*'?'':' · стоп-кодон не встретился'}</div>`:'');
+  };
+  show(0);
+  $('all').onclick=()=>{clearInterval(exprTimer);show(rna.length)};
+  $('play').onclick=()=>{clearInterval(exprTimer);let k=0;exprTimer=setInterval(()=>{k++;picked=k-1;showInfo(picked);show(k);if(k>=rna.length||tab!=='expr'){clearInterval(exprTimer)}},180)};
+}
+
+function tabMut(s){
+  const ref=translate(toRNA(original)),now=translate(toRNA(seq));
+  let verdict='Мутаций нет.';
+  if(seq!==original){
+    if(seq.length!==original.length)verdict=(Math.abs(seq.length-original.length)%3?'<b>Сдвиг рамки считывания</b> — меняются все аминокислоты после мутации.':'<b>Вставка/делеция кратная 3</b> — добавлены или потеряны целые аминокислоты.');
+    else{const a=ref.aa.map(x=>x.a).join(''),b=now.aa.map(x=>x.a).join('');
+      verdict=a===b?'<b>Молчащая мутация</b> — белок не изменился (код вырожден).':b.length<a.length&&b.endsWith('*')?'<b>Нонсенс-мутация</b> — появился преждевременный стоп-кодон, белок укорочен.':'<b>Миссенс-мутация</b> — заменена аминокислота.'}
+  }
+  s.innerHTML=`<div class="card"><h3>Внести мутацию</h3>
+    <div class="row">Позиция <input id="pos" type="number" min="1" max="${seq.length}" value="${Math.min(seq.length,5)}" style="width:80px">
+      <select id="nb"><option>A</option><option>T</option><option>G</option><option>C</option></select></div>
+    <div class="row"><button id="sub">Замена</button><button id="ins">Вставка</button><button id="del">Делеция</button><button id="rand">🎲 Случайная</button><button id="reset">↺ Исходная</button></div>
+    <div class="muted">Можно также кликнуть по паре оснований на спирали — позиция подставится сама.</div></div>
+  <div class="card"><h3>ДНК</h3><div class="muted">Было</div><div class="seq">${colorSeq(original)}</div><div class="muted">Стало</div><div class="seq">${colorSeq(seq,mutated)}</div></div>
+  <div class="card"><h3>Белок</h3><div class="muted">Было</div><div>${aaHtml(ref.aa)}</div><div class="muted" style="margin-top:6px">Стало</div><div>${aaHtml(now.aa,ref.aa)}</div>
+    <p>${verdict}</p></div>`;
+  const pos=()=>Math.max(1,Math.min(seq.length,+$('pos').value||1))-1;
+  if(picked>=0)$('pos').value=picked+1;
+  const apply=(s2,at)=>{const shift=s2.length-seq.length;mutated=new Set([...mutated].map(i=>i>at&&shift?i+shift:i));seq=s2.slice(0,120);mutated.add(at);render()};
+  $('sub').onclick=()=>{const p=pos(),b=$('nb').value;if(seq[p]===b)return;apply(seq.slice(0,p)+b+seq.slice(p+1),p)};
+  $('ins').onclick=()=>{const p=pos();apply(seq.slice(0,p)+$('nb').value+seq.slice(p),p)};
+  $('del').onclick=()=>{const p=pos();if(seq.length<4)return;mutated.delete(p);const s2=seq.slice(0,p)+seq.slice(p+1);mutated=new Set([...mutated].map(i=>i>p?i-1:i));seq=s2;render()};
+  $('rand').onclick=()=>{const p=Math.random()*seq.length|0;let b;do{b='ATGC'[Math.random()*4|0]}while(b===seq[p]);apply(seq.slice(0,p)+b+seq.slice(p+1),p)};
+  $('reset').onclick=()=>{seq=original;mutated=new Set();render()};
+}
+cv.addEventListener('pointerup',()=>{if(tab==='mut'&&picked>=0&&$('pos'))$('pos').value=picked+1});
+
+// ---------- скрещивание по Менделю ----------
+const TRAITS=[
+  {g:'A',name:'Цвет семян гороха',dom:'жёлтые',rec:'зелёные'},
+  {g:'B',name:'Форма семян',dom:'гладкие',rec:'морщинистые'},
+  {g:'C',name:'Цвет глаз (упрощённо)',dom:'карие',rec:'голубые'},
+];
+let cross={n:1,p1:'Aa',p2:'Aa'};
+function gametes(gen){let res=[''];for(const l of gen.match(/../g))res=res.flatMap(g=>[g+l[0],g+l[1]]);return res}
+const norm=p=>(p[0]===p[0].toLowerCase()&&p[1]===p[1].toUpperCase())?p[1]+p[0]:p;
+function tabCross(s){
+  const loci=TRAITS.slice(0,cross.n);
+  const opts=l=>[l.g+l.g,l.g+l.g.toLowerCase(),l.g.toLowerCase()+l.g.toLowerCase()];
+  const combos=loci.reduce((acc,l)=>acc.flatMap(a=>opts(l).map(o=>a+o)),['']);
+  if(!combos.includes(cross.p1))cross.p1=combos[1]||combos[0];if(!combos.includes(cross.p2))cross.p2=combos[1]||combos[0];
+  const g1=[...new Set(gametes(cross.p1))],g2=[...new Set(gametes(cross.p2))];
+  const all1=gametes(cross.p1),all2=gametes(cross.p2);
+  const geno={},pheno={};
+  for(const a of all1)for(const b of all2){let z='';for(let k=0;k<a.length;k++)z+=norm(a[k]+b[k]);geno[z]=(geno[z]||0)+1;
+    const ph=loci.map((l,k)=>z[k*2]===l.g||z[k*2+1]===l.g?l.dom:l.rec).join(', ');pheno[ph]=(pheno[ph]||0)+1}
+  const total=all1.length*all2.length;
+  const cell=(a,b)=>{let z='';for(let k=0;k<a.length;k++)z+=norm(a[k]+b[k]);const dom=loci.every((l,k)=>z.slice(k*2,k*2+2).includes(l.g));return `<td style="background:${dom?'#1c5960':'#3b2a46'}">${z}</td>`};
+  s.innerHTML=`<div class="card"><h3>Скрещивание</h3>
+    <div class="row"><select id="cn"><option value="1">Моногибридное</option><option value="2">Дигибридное</option><option value="3">Тригибридное</option></select></div>
+    <div class="muted">${loci.map(l=>`<b>${l.g}</b> — ${l.name}: ${l.g} ${l.dom} (доминантный), ${l.g.toLowerCase()} ${l.rec}`).join('<br>')}</div>
+    <div class="row">♀ <select id="p1">${combos.map(c=>`<option>${c}</option>`).join('')}</select> × ♂ <select id="p2">${combos.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="row"><button id="f1">Классика: гомозиготы → F1</button><button id="f2">F1 × F1 → F2</button><button id="test">Анализирующее</button></div></div>
+  <div class="card" style="overflow:auto"><h3>Решётка Пеннета</h3>
+    <table><tr><th>♀ \\ ♂</th>${g2.map(g=>`<th>${g}</th>`).join('')}</tr>${g1.map(a=>`<tr><th>${a}</th>${g2.map(b=>cell(a,b)).join('')}</tr>`).join('')}</table></div>
+  <div class="card"><h3>Потомство</h3>
+    <div class="muted">По фенотипу</div>${Object.entries(pheno).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div>${k}: <b>${v/total*100%1?(v/total*100).toFixed(1):v/total*100}%</b><div class="bar"><div style="width:${v/total*100}%"></div></div></div>`).join('')}
+    <div class="muted" style="margin-top:6px">Расщепление по фенотипу: <b>${Object.values(pheno).sort((a,b)=>b-a).map(v=>v/Math.min(...Object.values(pheno))).join(' : ')}</b></div>
+    <div class="muted">По генотипу: ${Object.entries(geno).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' — '+(v/total*100).toFixed(1).replace('.0','')+'%').join(', ')}</div>
+    <div class="row"><button id="sim">🎲 Вырастить 100 потомков</button><span id="simOut"></span></div></div>`;
+  $('cn').value=cross.n;$('p1').value=cross.p1;$('p2').value=cross.p2;
+  $('cn').onchange=()=>{cross.n=+$('cn').value;cross.p1=cross.p2='';tabCrossRe()};
+  $('p1').onchange=()=>{cross.p1=$('p1').value;tabCrossRe()};$('p2').onchange=()=>{cross.p2=$('p2').value;tabCrossRe()};
+  const D=loci.map(l=>l.g+l.g).join(''),r=loci.map(l=>(l.g+l.g).toLowerCase()).join(''),H=loci.map(l=>l.g+l.g.toLowerCase()).join('');
+  $('f1').onclick=()=>{cross.p1=D;cross.p2=r;tabCrossRe()};$('f2').onclick=()=>{cross.p1=H;cross.p2=H;tabCrossRe()};$('test').onclick=()=>{cross.p1=H;cross.p2=r;tabCrossRe()};
+  $('sim').onclick=()=>{const cnt={};for(let i=0;i<100;i++){const a=all1[Math.random()*all1.length|0],b=all2[Math.random()*all2.length|0];let z='';for(let k=0;k<a.length;k++)z+=a[k]+b[k];
+    const ph=loci.map((l,k)=>z.slice(k*2,k*2+2).includes(l.g)?l.dom:l.rec).join(', ');cnt[ph]=(cnt[ph]||0)+1}
+    $('simOut').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: <b>${v}</b>`).join(' · ')+' <span class="muted">(случайность — как в опытах Менделя)</span>'};
+}
+function tabCrossRe(){render()}
+
+resize();render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
